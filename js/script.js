@@ -245,7 +245,7 @@ var SHARED_HTML =
   '</div>' +
   '</div>' +
   '</div>' +
-  '<button type="button" class="back-to-top" id="backToTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>';
+  '<button type="button" class="back-to-top" id="backToTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>';
 
 function injectSharedUI() {
   if (!$("#authModal") && document.body) {
@@ -627,7 +627,7 @@ function renderTripsDrawer() {
         '<img src="' + t.image + '" class="rounded trip-thumb object-fit-cover" alt="' + escapeHtml(t.name) + '">' +
         '<div class="flex-grow-1"><div class="fw-semibold small"><a href="booking.html?dest=' + encodeURIComponent(key) + '" class="text-decoration-none text-dark">' + escapeHtml(t.name) + '</a></div>' +
         '<div class="text-secondary small">' + escapeHtml(t.duration) + ' &middot; &#8377;' + t.price.toLocaleString("en-IN") + "</div></div>" +
-        '<button class="btn btn-sm btn-outline-danger" data-remove-wish="' + escapeHtml(key) + '" title="Remove"><i class="fa-solid fa-trash"></i></button>' +
+        '<button type="button" class="btn btn-sm btn-outline-danger" data-remove-wish="' + escapeHtml(key) + '" title="Remove" aria-label="Remove from wishlist"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>' +
         "</div>";
     });
   }
@@ -655,7 +655,7 @@ function renderTripsDrawer() {
           (b.tier ? "&pkg=" + encodeURIComponent(b.tier) : "") +
           '"><i class="fa-solid fa-arrow-right me-1"></i>Complete</a> '
           : "") +
-        '<button class="btn btn-sm btn-outline-danger mt-1" data-remove-booking="' + escapeHtml(b.id) + '"><i class="fa-solid fa-xmark"></i> Cancel</button></div>' +
+        '<button type="button" class="btn btn-sm btn-outline-danger mt-1" data-remove-booking="' + escapeHtml(b.id) + '"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cancel</button></div>' +
         "</div>" +
         "</div>";
     });
