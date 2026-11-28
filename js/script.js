@@ -15,14 +15,35 @@ var store = {
     } catch (e) { return fallback; }
   },
   set: function (key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { }
   }
 };
 var LS_USER = "cc_user";
 var LS_WISHLIST = "cc_wishlist";
 var LS_BOOKINGS = "cc_bookings";
 
-function getUser() { return store.get(LS_USER, null); }
+function getUser() {
+  var u = store.get(LS_USER, null);
+  if (u) return u;
+  try {
+    var sv = sessionStorage.getItem(LS_USER);
+    return sv ? JSON.parse(sv) : null;
+  } catch (e) { return null; }
+}
+function setUserSession(userObj, remember) {
+  if (!userObj) {
+    store.set(LS_USER, null);
+    try { sessionStorage.removeItem(LS_USER); } catch (e) { }
+    return;
+  }
+  if (remember === false) {
+    store.set(LS_USER, null);
+    try { sessionStorage.setItem(LS_USER, JSON.stringify(userObj)); } catch (e) { }
+  } else {
+    store.set(LS_USER, userObj);
+    try { sessionStorage.removeItem(LS_USER); } catch (e) { }
+  }
+}
 function getWishlist() { return store.get(LS_WISHLIST, []); }
 function getBookings() { return store.get(LS_BOOKINGS, []); }
 
@@ -162,66 +183,67 @@ var TRIPS = {
 // ---------- Shared UI injection ----------
 var SHARED_HTML =
   '<div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">' +
-    '<div class="modal-dialog modal-dialog-centered">' +
-      '<div class="modal-content">' +
-        '<div class="modal-header border-0 pb-0">' +
-          '<ul class="nav nav-tabs auth-tabs w-100" id="authTabs" role="tablist">' +
-            '<li class="nav-item flex-fill"><button class="nav-link active w-100" data-bs-toggle="tab" data-bs-target="#tabSignin" type="button">Sign In</button></li>' +
-            '<li class="nav-item flex-fill"><button class="nav-link w-100" data-bs-toggle="tab" data-bs-target="#tabRegister" type="button">Register</button></li>' +
-          '</ul>' +
-          '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>' +
-        '</div>' +
-        '<div class="modal-body pt-3">' +
-          '<div class="tab-content">' +
-            '<div class="tab-pane fade show active" id="tabSignin">' +
-              '<div class="alert alert-danger py-2 small d-none" id="siError" role="alert"></div>' +
-              '<form id="signinForm" novalidate>' +
-                '<div class="mb-3"><label class="form-label fw-semibold">Email</label><input type="email" class="form-control" id="siEmail" required><div class="invalid-feedback">Enter a valid email.</div></div>' +
-                '<div class="mb-3"><label class="form-label fw-semibold">Password</label><input type="password" class="form-control" id="siPass" minlength="4" required><div class="invalid-feedback">Min 4 characters.</div></div>' +
-                '<button class="btn btn-warning w-100 fw-semibold">Sign In</button>' +
-              '</form>' +
-            '</div>' +
-            '<div class="tab-pane fade" id="tabRegister">' +
-              '<form id="registerForm" novalidate>' +
-                '<div class="mb-3"><label class="form-label fw-semibold">Full Name</label><input type="text" class="form-control" id="rgName" required><div class="invalid-feedback">Enter your name.</div></div>' +
-                '<div class="mb-3"><label class="form-label fw-semibold">Email</label><input type="email" class="form-control" id="rgEmail" required><div class="invalid-feedback">Enter a valid email.</div></div>' +
-                '<div class="mb-3"><label class="form-label fw-semibold">Password</label><input type="password" class="form-control" id="rgPass" minlength="4" required><div class="invalid-feedback">Min 4 characters.</div></div>' +
-                '<button class="btn btn-warning w-100 fw-semibold">Create Account</button>' +
-              '</form>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-    '</div>' +
+  '<div class="modal-dialog modal-dialog-centered">' +
+  '<div class="modal-content">' +
+  '<div class="modal-header border-0 pb-0">' +
+  '<ul class="nav nav-tabs auth-tabs w-100" id="authTabs" role="tablist">' +
+  '<li class="nav-item flex-fill"><button class="nav-link active w-100" data-bs-toggle="tab" data-bs-target="#tabSignin" type="button">Sign In</button></li>' +
+  '<li class="nav-item flex-fill"><button class="nav-link w-100" data-bs-toggle="tab" data-bs-target="#tabRegister" type="button">Register</button></li>' +
+  '</ul>' +
+  '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>' +
+  '</div>' +
+  '<div class="modal-body pt-3">' +
+  '<div class="tab-content">' +
+  '<div class="tab-pane fade show active" id="tabSignin">' +
+  '<div class="alert alert-danger py-2 small d-none" id="siError" role="alert"></div>' +
+  '<form id="signinForm" novalidate>' +
+  '<div class="mb-3"><label for="siEmail" class="form-label fw-semibold">Email</label><input type="email" class="form-control" id="siEmail" autocomplete="email" required><div class="invalid-feedback">Enter a valid email.</div></div>' +
+  '<div class="mb-3"><label for="siPass" class="form-label fw-semibold">Password</label><input type="password" class="form-control" id="siPass" minlength="4" autocomplete="current-password" required><div class="invalid-feedback">Min 4 characters.</div></div>' +
+  '<button type="submit" class="btn btn-warning w-100 fw-semibold">Sign In</button>' +
+  '</form>' +
+  '</div>' +
+  '<div class="tab-pane fade" id="tabRegister">' +
+  '<div class="alert alert-danger py-2 small d-none" id="rgError" role="alert"></div>' +
+  '<form id="registerForm" novalidate>' +
+  '<div class="mb-3"><label for="rgName" class="form-label fw-semibold">Full Name</label><input type="text" class="form-control" id="rgName" autocomplete="name" required><div class="invalid-feedback">Enter your name.</div></div>' +
+  '<div class="mb-3"><label for="rgEmail" class="form-label fw-semibold">Email</label><input type="email" class="form-control" id="rgEmail" autocomplete="email" required><div class="invalid-feedback">Enter a valid email.</div></div>' +
+  '<div class="mb-3"><label for="rgPass" class="form-label fw-semibold">Password</label><input type="password" class="form-control" id="rgPass" minlength="4" autocomplete="new-password" required><div class="invalid-feedback">Min 4 characters.</div></div>' +
+  '<button type="submit" class="btn btn-warning w-100 fw-semibold">Create Account</button>' +
+  '</form>' +
+  '</div>' +
+  '</div>' +
+  '</div>' +
+  '</div>' +
+  '</div>' +
   '</div>' +
   '<div class="offcanvas offcanvas-end" tabindex="-1" id="tripsOffcanvas" aria-labelledby="tripsOffcanvasLabel">' +
-    '<div class="offcanvas-header">' +
-      '<h5 class="offcanvas-title fw-bold" id="tripsOffcanvasLabel"><i class="fa-solid fa-suitcase-rolling me-2"></i>My Trips</h5>' +
-      '<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>' +
-    '</div>' +
-    '<div class="offcanvas-body" id="tripsOffcanvasBody"></div>' +
+  '<div class="offcanvas-header">' +
+  '<h5 class="offcanvas-title fw-bold" id="tripsOffcanvasLabel"><i class="fa-solid fa-suitcase-rolling me-2"></i>My Trips</h5>' +
+  '<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>' +
+  '</div>' +
+  '<div class="offcanvas-body" id="tripsOffcanvasBody"></div>' +
   '</div>' +
   '<div class="modal fade" id="quickViewModal" tabindex="-1" aria-hidden="true">' +
-    '<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">' +
-      '<div class="modal-content">' +
-        '<div class="modal-header border-0">' +
-          '<h5 class="modal-title fw-bold" id="qvTitle">Trip Details</h5>' +
-          '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>' +
-        '</div>' +
-        '<div class="modal-body" id="qvBody"></div>' +
-        '<div class="modal-footer border-0 pt-0">' +
-          '<a href="#" class="btn btn-warning fw-semibold" id="qvBookBtn">Book This Trip</a>' +
-        '</div>' +
-      '</div>' +
-    '</div>' +
+  '<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">' +
+  '<div class="modal-content">' +
+  '<div class="modal-header border-0">' +
+  '<h5 class="modal-title fw-bold" id="qvTitle">Trip Details</h5>' +
+  '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>' +
+  '</div>' +
+  '<div class="modal-body" id="qvBody"></div>' +
+  '<div class="modal-footer border-0 pt-0">' +
+  '<a href="#" class="btn btn-warning fw-semibold" id="qvBookBtn">Book This Trip</a>' +
+  '</div>' +
+  '</div>' +
+  '</div>' +
   '</div>' +
   '<div class="toast-container position-fixed bottom-0 start-0 p-3" style="z-index:1055">' +
-    '<div id="ccToast" class="toast align-items-center text-bg-dark border-0" role="status" aria-live="polite" aria-atomic="true">' +
-      '<div class="d-flex">' +
-        '<div class="toast-body" id="ccToastBody"></div>' +
-        '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>' +
-      '</div>' +
-    '</div>' +
+  '<div id="ccToast" class="toast align-items-center text-bg-dark border-0" role="status" aria-live="polite" aria-atomic="true">' +
+  '<div class="d-flex">' +
+  '<div class="toast-body" id="ccToastBody"></div>' +
+  '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>' +
+  '</div>' +
+  '</div>' +
   '</div>' +
   '<button type="button" class="back-to-top" id="backToTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>';
 
@@ -242,42 +264,99 @@ function showToast(msg) {
 }
 
 // ---------- Navbar auth state ----------
-function updateAuthUI() {
-  var btn = $("#loginBtn");
-  if (!btn) return;
-  var user = getUser();
+function showInlineError(el, msg) {
+  if (!el) return;
+  if (!msg) {
+    el.textContent = "";
+    el.classList.add("d-none");
+  } else {
+    el.textContent = msg;
+    el.classList.remove("d-none");
+  }
+}
 
-  if (user && user.name) {
-    if (btn.isConnected && !btn.dataset.converted) {
+function getSafeRedirectUrl() {
+  var params = new URLSearchParams(window.location.search);
+  var redir = params.get("redirect");
+  if (redir && /^[a-zA-Z0-9_-]+\.html(\?[^#]*)?$/.test(redir)) {
+    return redir;
+  }
+  return "index.html";
+}
+
+function logoutUser() {
+  setUserSession(null);
+  location.reload();
+}
+
+function updateAuthUI() {
+  var user = getUser();
+  var isLoggedIn = !!(user && user.name);
+
+  // Toggle Sign Up / Login nav links across all pages
+  $$("#navbarNav a[href='signup.html'], #navbarNav a[href='login.html']").forEach(function (link) {
+    var navItem = link.closest(".nav-item");
+    if (navItem) navItem.classList.toggle("d-none", isLoggedIn);
+  });
+
+  // Legacy button support if present on any page
+  var signupBtn = $("#signupBtn");
+  var loginBtn = $("#loginBtn");
+  if (signupBtn) signupBtn.classList.toggle("d-none", isLoggedIn);
+  if (loginBtn) loginBtn.classList.toggle("d-none", isLoggedIn);
+
+  // Render or remove user dropdown in navbar action container
+  var tripsBtn = $("#myTripsBtn");
+  var actionWrap = tripsBtn ? tripsBtn.closest("li") : $("#navbarNav .navbar-nav");
+  var existingDd = $("#navUserDropdown");
+
+  if (isLoggedIn && actionWrap) {
+    if (!existingDd) {
       var dd = document.createElement("div");
+      dd.id = "navUserDropdown";
       dd.className = "dropdown";
       dd.innerHTML =
         '<button class="btn btn-warning dropdown-toggle fw-semibold" type="button" data-bs-toggle="dropdown" aria-expanded="false">' +
-          'Hi, ' + escapeHtml(user.name.split(" ")[0]) +
+        '<i class="fa-solid fa-user me-1"></i>Hi, ' + escapeHtml(user.name.split(" ")[0]) +
         '</button>' +
         '<ul class="dropdown-menu dropdown-menu-end">' +
-          '<li><h6 class="dropdown-header">' + escapeHtml(user.email || "") + '</h6></li>' +
-          '<li><hr class="dropdown-divider"></li>' +
-          '<li><a class="dropdown-item" href="#" id="logoutLink"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>' +
+        '<li><h6 class="dropdown-header">' + escapeHtml(user.email || "") + '</h6></li>' +
+        '<li><a class="dropdown-item" href="booking.html"><i class="fa-solid fa-plane-departure me-2"></i>Book a Trip</a></li>' +
+        '<li><hr class="dropdown-divider"></li>' +
+        '<li><a class="dropdown-item text-danger" href="#" id="logoutLink"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>' +
         '</ul>';
-      btn.parentNode.replaceChild(dd, btn);
-      dd.dataset.converted = "1";
+      actionWrap.appendChild(dd);
       var logout = $("#logoutLink", dd);
       if (logout) {
         logout.addEventListener("click", function (e) {
           e.preventDefault();
-          store.set(LS_USER, null);
-          location.reload();
+          logoutUser();
         });
       }
     }
-  } else {
-    var ddEl = btn.parentNode && btn.parentNode.querySelector(".dropdown");
-    if (ddEl && ddEl.dataset.converted === "1") {
-      ddEl.parentNode.replaceChild(btn, ddEl);
+  } else if (existingDd) {
+    existingDd.remove();
+  }
+
+  // Standalone login.html / signup.html signed-in state
+  var loginSignedBox = $("#loginAlreadySignedIn");
+  var loginFormWrap = $("#loginFormWrap");
+  if (loginSignedBox && loginFormWrap) {
+    loginSignedBox.classList.toggle("d-none", !isLoggedIn);
+    loginFormWrap.classList.toggle("d-none", isLoggedIn);
+    if (isLoggedIn && $("#loginSignedInText")) {
+      $("#loginSignedInText").textContent = "Signed in as " + user.name + (user.email ? " (" + user.email + ")" : "") + ".";
     }
-    var span = btn.querySelector("span");
-    if (span) span.textContent = "Login";
+  }
+
+  var signupSignedBox = $("#signupAlreadySignedIn");
+  var signupFormWrap = $("#signupFormWrap");
+  if (signupSignedBox && signupFormWrap) {
+    signupSignedBox.classList.toggle("d-none", !isLoggedIn);
+    signupFormWrap.classList.toggle("d-none", isLoggedIn);
+    if (isLoggedIn && $("#signupSignedInText")) {
+      $("#signupSignedInText").textContent = "Signed in as " + user.name + (user.email ? " (" + user.email + ")" : "") + ".";
+    }
   }
 
   updateTripsBadge();
@@ -297,70 +376,190 @@ function escapeHtml(str) {
   });
 }
 
-// ---------- Auth modal logic ----------
+// ---------- Auth modal & standalone page logic ----------
+function bindPasswordToggles() {
+  $$(".password-toggle-btn[data-toggle-target]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = document.getElementById(btn.getAttribute("data-toggle-target"));
+      if (!input) return;
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.setAttribute("aria-pressed", show ? "true" : "false");
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      var icon = btn.querySelector("i");
+      if (icon) {
+        icon.classList.toggle("fa-eye", !show);
+        icon.classList.toggle("fa-eye-slash", show);
+      }
+    });
+  });
+}
+
+function handleSignInAttempt(email, pass, errEl, remember) {
+  var users = store.get("cc_users", {});
+  var user = users[email];
+  if (!user) {
+    showInlineError(errEl, "No account found for this email. Please sign up first.");
+    return null;
+  }
+  if (user.pass !== pass) {
+    showInlineError(errEl, "Incorrect password. Please try again.");
+    return null;
+  }
+  var sessionUser = { name: user.name, email: email, phone: user.phone || "" };
+  setUserSession(sessionUser, remember);
+  return sessionUser;
+}
+
+function handleRegisterAttempt(name, email, pass, phone, errEl) {
+  var users = store.get("cc_users", {});
+  if (users[email]) {
+    showInlineError(errEl, "An account with this email already exists. Please log in instead.");
+    return null;
+  }
+  users[email] = { name: name, pass: pass, phone: phone || "" };
+  store.set("cc_users", users);
+  var sessionUser = { name: name, email: email, phone: phone || "" };
+  setUserSession(sessionUser, true);
+  return sessionUser;
+}
+
 function bindAuth() {
+  bindPasswordToggles();
+
+  // Optional modal buttons if present
   var loginBtn = $("#loginBtn");
   if (loginBtn) {
     loginBtn.addEventListener("click", function () {
-      var errEl = $("#siError");
-      if (errEl) errEl.classList.add("d-none");
+      showInlineError($("#siError"), "");
+      showInlineError($("#rgError"), "");
       var modalEl = $("#authModal");
+      var tabBtn = $("#authTabs button[data-bs-target='#tabSignin']");
+      if (tabBtn && window.bootstrap) bootstrap.Tab.getOrCreateInstance(tabBtn).show();
       if (modalEl && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modalEl).show();
     });
   }
 
+  var signupBtn = $("#signupBtn");
+  if (signupBtn) {
+    signupBtn.addEventListener("click", function () {
+      showInlineError($("#siError"), "");
+      showInlineError($("#rgError"), "");
+      var modalEl = $("#authModal");
+      var tabBtn = $("#authTabs button[data-bs-target='#tabRegister']");
+      if (tabBtn && window.bootstrap) bootstrap.Tab.getOrCreateInstance(tabBtn).show();
+      if (modalEl && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    });
+  }
+
+  // Modal Sign In
   var signin = $("#signinForm");
   if (signin) {
     signin.addEventListener("submit", function (e) {
       e.preventDefault();
       var errEl = $("#siError");
-      if (errEl) errEl.classList.add("d-none");
+      showInlineError(errEl, "");
       if (!signin.checkValidity()) { signin.classList.add("was-validated"); return; }
 
       var email = $("#siEmail").value.trim().toLowerCase();
       var pass = $("#siPass").value;
-      var users = store.get("cc_users", {});
-      var user = users[email];
+      if (!handleSignInAttempt(email, pass, errEl, true)) return;
 
-      if (!user) {
-        if (errEl) {
-          errEl.textContent = "No account found for this email. Please register first.";
-          errEl.classList.remove("d-none");
-        }
-        return;
-      }
-      if (user.pass !== pass) {
-        if (errEl) {
-          errEl.textContent = "Incorrect password. Please try again.";
-          errEl.classList.remove("d-none");
-        }
-        return;
-      }
-
-      store.set(LS_USER, { name: user.name, email: email });
       var m = $("#authModal");
       if (m && window.bootstrap) bootstrap.Modal.getOrCreateInstance(m).hide();
       location.reload();
     });
   }
 
+  // Modal Register
   var register = $("#registerForm");
   if (register) {
     register.addEventListener("submit", function (e) {
       e.preventDefault();
+      var errEl = $("#rgError");
+      showInlineError(errEl, "");
       if (!register.checkValidity()) { register.classList.add("was-validated"); return; }
+
       var name = $("#rgName").value.trim();
       var email = $("#rgEmail").value.trim().toLowerCase();
       var pass = $("#rgPass").value;
-      var users = store.get("cc_users", {});
-      users[email] = { name: name, pass: pass };
-      store.set("cc_users", users);
-      store.set(LS_USER, { name: name, email: email });
+      if (!handleRegisterAttempt(name, email, pass, "", errEl)) return;
+
       var m2 = $("#authModal");
       if (m2 && window.bootstrap) bootstrap.Modal.getOrCreateInstance(m2).hide();
       location.reload();
     });
   }
+
+  // Standalone login.html form
+  var loginPageForm = $("#loginPageForm");
+  if (loginPageForm) {
+    loginPageForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var errEl = $("#loginPageError");
+      showInlineError(errEl, "");
+      if (!loginPageForm.checkValidity()) {
+        loginPageForm.classList.add("was-validated");
+        return;
+      }
+      var email = $("#loginEmail").value.trim().toLowerCase();
+      var pass = $("#loginPassword").value;
+      var remember = $("#loginRemember") ? $("#loginRemember").checked : true;
+      var user = handleSignInAttempt(email, pass, errEl, remember);
+      if (!user) return;
+
+      updateAuthUI();
+      showToast("Welcome back, " + user.name + "!");
+      setTimeout(function () { window.location.href = getSafeRedirectUrl(); }, 500);
+    });
+  }
+
+  // Standalone signup.html form
+  var signupPageForm = $("#signupPageForm");
+  if (signupPageForm) {
+    var passInput = $("#signupPassword");
+    var confirmInput = $("#signupConfirmPassword");
+
+    function syncPasswordMatch() {
+      if (!passInput || !confirmInput) return;
+      if (confirmInput.value && confirmInput.value !== passInput.value) {
+        confirmInput.setCustomValidity("Passwords do not match.");
+      } else {
+        confirmInput.setCustomValidity("");
+      }
+    }
+
+    if (passInput) passInput.addEventListener("input", syncPasswordMatch);
+    if (confirmInput) confirmInput.addEventListener("input", syncPasswordMatch);
+
+    signupPageForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var errEl = $("#signupPageError");
+      showInlineError(errEl, "");
+      syncPasswordMatch();
+      if (!signupPageForm.checkValidity()) {
+        signupPageForm.classList.add("was-validated");
+        return;
+      }
+
+      var name = $("#signupName").value.trim();
+      var email = $("#signupEmail").value.trim().toLowerCase();
+      var phone = $("#signupPhone") ? $("#signupPhone").value.trim() : "";
+      var pass = passInput.value;
+      var user = handleRegisterAttempt(name, email, pass, phone, errEl);
+      if (!user) return;
+
+      updateAuthUI();
+      showToast("Account created! Welcome, " + user.name + "!");
+      setTimeout(function () { window.location.href = getSafeRedirectUrl(); }, 500);
+    });
+  }
+
+  // Logout buttons on standalone auth pages
+  var loginLogoutBtn = $("#loginPageLogoutBtn");
+  if (loginLogoutBtn) loginLogoutBtn.addEventListener("click", logoutUser);
+  var signupLogoutBtn = $("#signupPageLogoutBtn");
+  if (signupLogoutBtn) signupLogoutBtn.addEventListener("click", logoutUser);
 }
 
 // ---------- Wishlist ----------
@@ -422,10 +621,10 @@ function renderTripsDrawer() {
       if (!t) return;
       html +=
         '<div class="offcanvas-trip-item d-flex align-items-center gap-2">' +
-          '<img src="' + t.image + '" class="rounded" style="width:52px;height:52px;object-fit:cover" alt="' + escapeHtml(t.name) + '">' +
-          '<div class="flex-grow-1"><div class="fw-semibold small"><a href="booking.html?dest=' + encodeURIComponent(key) + '" class="text-decoration-none text-dark">' + escapeHtml(t.name) + '</a></div>' +
-          '<div class="text-secondary" style="font-size:.75rem">' + escapeHtml(t.duration) + ' &middot; &#8377;' + t.price.toLocaleString("en-IN") + "</div></div>" +
-          '<button class="btn btn-sm btn-outline-danger" data-remove-wish="' + escapeHtml(key) + '" title="Remove"><i class="fa-solid fa-trash"></i></button>' +
+        '<img src="' + t.image + '" class="rounded" style="width:52px;height:52px;object-fit:cover" alt="' + escapeHtml(t.name) + '">' +
+        '<div class="flex-grow-1"><div class="fw-semibold small"><a href="booking.html?dest=' + encodeURIComponent(key) + '" class="text-decoration-none text-dark">' + escapeHtml(t.name) + '</a></div>' +
+        '<div class="text-secondary" style="font-size:.75rem">' + escapeHtml(t.duration) + ' &middot; &#8377;' + t.price.toLocaleString("en-IN") + "</div></div>" +
+        '<button class="btn btn-sm btn-outline-danger" data-remove-wish="' + escapeHtml(key) + '" title="Remove"><i class="fa-solid fa-trash"></i></button>' +
         "</div>";
     });
   }
@@ -435,25 +634,26 @@ function renderTripsDrawer() {
     html += '<p class="text-secondary small">No bookings yet. <a href="booking.html">Book a trip</a>.</p>';
   } else {
     bookings.forEach(function (b) {
+      var totalAmount = Number(b.total) || 0;
       html +=
         '<div class="offcanvas-trip-item">' +
-          '<div class="d-flex justify-content-between align-items-start">' +
-            '<div><span class="badge bg-warning text-dark">' + escapeHtml(b.id) + '</span>' +
-            '<span class="badge ' + (b.status === "requested" ? "bg-info text-dark" : "bg-success") + ' ms-1">' + (b.status === "requested" ? "Requested" : "Confirmed") + '</span>' +
-            '<div class="fw-semibold small mt-1">' + escapeHtml(b.destName) + "</div>" +
-            '<div class="text-secondary" style="font-size:.75rem">' + escapeHtml(b.dates) + " &middot; " + b.travelers + " traveller(s)</div></div>" +
-            '<div class="text-end"><div class="fw-bold small">&#8377;' + b.total.toLocaleString("en-IN") + '</div>' +
-            (b.status === "requested"
-              ? '<a class="btn btn-sm btn-primary mt-1" href="booking.html?req=' + encodeURIComponent(b.id) +
-                (b.name ? "&name=" + encodeURIComponent(b.name) : "") +
-                (b.email ? "&email=" + encodeURIComponent(b.email) : "") +
-                "&travelers=" + (b.travelers || 1) +
-                (b.destKey ? "&dest=" + encodeURIComponent(b.destKey) : "") +
-                (b.tier ? "&pkg=" + encodeURIComponent(b.tier) : "") +
-                '"><i class="fa-solid fa-arrow-right me-1"></i>Complete</a> '
-              : "") +
-            '<button class="btn btn-sm btn-outline-danger mt-1" data-remove-booking="' + escapeHtml(b.id) + '"><i class="fa-solid fa-xmark"></i> Cancel</button></div>' +
-          "</div>" +
+        '<div class="d-flex justify-content-between align-items-start">' +
+        '<div><span class="badge bg-warning text-dark">' + escapeHtml(b.id || "") + '</span>' +
+        '<span class="badge ' + (b.status === "requested" ? "bg-info text-dark" : "bg-success") + ' ms-1">' + (b.status === "requested" ? "Requested" : "Confirmed") + '</span>' +
+        '<div class="fw-semibold small mt-1">' + escapeHtml(b.destName || "Trip") + "</div>" +
+        '<div class="text-secondary" style="font-size:.75rem">' + escapeHtml(b.dates || "To be confirmed") + " &middot; " + (b.travelers || 1) + " traveller(s)</div></div>" +
+        '<div class="text-end"><div class="fw-bold small">&#8377;' + totalAmount.toLocaleString("en-IN") + '</div>' +
+        (b.status === "requested"
+          ? '<a class="btn btn-sm btn-primary mt-1" href="booking.html?req=' + encodeURIComponent(b.id) +
+          (b.name ? "&name=" + encodeURIComponent(b.name) : "") +
+          (b.email ? "&email=" + encodeURIComponent(b.email) : "") +
+          "&travelers=" + (b.travelers || 1) +
+          (b.destKey ? "&dest=" + encodeURIComponent(b.destKey) : "") +
+          (b.tier ? "&pkg=" + encodeURIComponent(b.tier) : "") +
+          '"><i class="fa-solid fa-arrow-right me-1"></i>Complete</a> '
+          : "") +
+        '<button class="btn btn-sm btn-outline-danger mt-1" data-remove-booking="' + escapeHtml(b.id) + '"><i class="fa-solid fa-xmark"></i> Cancel</button></div>' +
+        "</div>" +
         "</div>";
     });
   }
@@ -502,10 +702,10 @@ function openQuickView(key) {
   body.innerHTML =
     '<img src="' + t.image + '" class="quick-view-img mb-3" alt="' + escapeHtml(t.name) + '">' +
     '<div class="d-flex flex-wrap gap-2 mb-3">' +
-      '<span class="badge rounded-pill bg-info text-dark">' + escapeHtml(t.category) + "</span>" +
-      '<span class="badge rounded-pill bg-warning text-dark"><i class="fa-solid fa-star"></i> ' + t.rating + "</span>" +
-      '<span class="badge rounded-pill bg-secondary"><i class="fa-regular fa-clock"></i> ' + escapeHtml(t.duration) + "</span>" +
-      '<span class="badge rounded-pill bg-success"><i class="fa-regular fa-calendar"></i> Best: ' + escapeHtml(t.bestTime) + "</span>" +
+    '<span class="badge rounded-pill bg-info text-dark">' + escapeHtml(t.category) + "</span>" +
+    '<span class="badge rounded-pill bg-warning text-dark"><i class="fa-solid fa-star"></i> ' + t.rating + "</span>" +
+    '<span class="badge rounded-pill bg-secondary"><i class="fa-regular fa-clock"></i> ' + escapeHtml(t.duration) + "</span>" +
+    '<span class="badge rounded-pill bg-success"><i class="fa-regular fa-calendar"></i> Best: ' + escapeHtml(t.bestTime) + "</span>" +
     "</div>" +
     '<h6 class="fw-bold">From &#8377;' + t.price.toLocaleString("en-IN") + " per person</h6>" +
     '<h6 class="fw-bold mt-3">Day-by-Day Itinerary</h6>' + days +
@@ -575,7 +775,7 @@ function initDestinationsPage() {
     var visible = 0;
     cards.forEach(function (card) {
       var okCat = currentFilter === "all" || card.dataset.category === currentFilter;
-      var okQ = card.dataset.name.indexOf(query) !== -1;
+      var okQ = (card.dataset.name || "").toLowerCase().indexOf(query) !== -1;
       var show = okCat && okQ;
       card.classList.toggle("d-none", !show);
       if (show) visible++;
@@ -770,7 +970,7 @@ function initBookingPage() {
   if (pkgParam) {
     for (var j = 0; j < packageSelect.options.length; j++) {
       if (packageSelect.options[j].value === pkgParam ||
-          packageSelect.options[j].text === pkgParam) {
+        packageSelect.options[j].text === pkgParam) {
         packageSelect.selectedIndex = j; break;
       }
     }
@@ -781,6 +981,7 @@ function initBookingPage() {
   if (user) {
     if (user.name && $("#fullName")) $("#fullName").value = user.name;
     if (user.email && $("#email")) $("#email").value = user.email;
+    if (user.phone && $("#phone")) $("#phone").value = user.phone;
   }
 
   // Prefill from package-booking modal handoff: ?req=CC-...&name=..&email=..&travelers=..
@@ -853,17 +1054,17 @@ function initBookingPage() {
     // Populate success modal cleanly
     var detail =
       '<div class="text-start small bg-light p-3 rounded mb-3">' +
-        '<p class="mb-2"><span class="badge bg-warning text-dark fs-6">' + bookingId + "</span></p>" +
-        "<p class='mb-1'><strong>Trip:</strong> " + escapeHtml(destName) + " (" + escapeHtml(pkgText) + ")</p>" +
-        "<p class='mb-1'><strong>Dates:</strong> " + escapeHtml(dates) + " (" + nights + " nights)</p>" +
-        "<p class='mb-1'><strong>Travellers:</strong> " + travelers + "</p>" +
-        "<p class='mb-1'><strong>Name:</strong> " + escapeHtml(booking.name) + "</p>" +
-        "<p class='mb-1'><strong>Email:</strong> " + escapeHtml(booking.email) + "</p>" +
-        "<hr class='my-2'><p class='mb-1'><strong>Total:</strong> " + fmt(total) + "</p>" +
-        (payFull
-          ? "<p class='mb-0 text-success'><strong>Paid now:</strong> " + fmt(total) + "</p>"
-          : "<p class='mb-0'><strong>Payable now (20%):</strong> " + fmt(total * 0.2) +
-            "<br><strong>Remaining:</strong> " + fmt(total * 0.8) + "</p>") +
+      '<p class="mb-2"><span class="badge bg-warning text-dark fs-6">' + escapeHtml(bookingId) + "</span></p>" +
+      "<p class='mb-1'><strong>Trip:</strong> " + escapeHtml(destName) + " (" + escapeHtml(pkgText) + ")</p>" +
+      "<p class='mb-1'><strong>Dates:</strong> " + escapeHtml(dates) + " (" + nights + " nights)</p>" +
+      "<p class='mb-1'><strong>Travellers:</strong> " + travelers + "</p>" +
+      "<p class='mb-1'><strong>Name:</strong> " + escapeHtml(booking.name) + "</p>" +
+      "<p class='mb-1'><strong>Email:</strong> " + escapeHtml(booking.email) + "</p>" +
+      "<hr class='my-2'><p class='mb-1'><strong>Total:</strong> " + fmt(total) + "</p>" +
+      (payFull
+        ? "<p class='mb-0 text-success'><strong>Paid now:</strong> " + fmt(total) + "</p>"
+        : "<p class='mb-0'><strong>Payable now (20%):</strong> " + fmt(total * 0.2) +
+        "<br><strong>Remaining:</strong> " + fmt(total * 0.8) + "</p>") +
       "</div>";
     var detailsBox = $("#bookingModalDetails");
     if (detailsBox) {
@@ -882,6 +1083,7 @@ function initBookingPage() {
     if (user) {
       if (user.name && $("#fullName")) $("#fullName").value = user.name;
       if (user.email && $("#email")) $("#email").value = user.email;
+      if (user.phone && $("#phone")) $("#phone").value = user.phone;
     }
     updateSummary();
   });
@@ -930,6 +1132,7 @@ document.addEventListener("DOMContentLoaded", function () {
   updateAuthUI();
   initWishlistButtons();
   initDestinationsPage();
+  initPackagesPage();
   initBookingPage();
   initContactPage();
 });
@@ -982,6 +1185,12 @@ function initPackagesPage() {
       $("#pkgModalDuration").textContent = btn.getAttribute("data-duration") || "";
       $("#pkgModalDesc").textContent = btn.getAttribute("data-desc") || "";
       if (alertBox) alertBox.classList.add("d-none");
+      if (form) form.classList.remove("was-validated");
+      var user = getUser();
+      if (user) {
+        if (user.name && $("#pkgGuestName")) $("#pkgGuestName").value = user.name;
+        if (user.email && $("#pkgGuestEmail")) $("#pkgGuestEmail").value = user.email;
+      }
       if (modal) modal.show();
     });
   });
@@ -999,8 +1208,8 @@ function initPackagesPage() {
         ? parseInt((currentPkgBtn.getAttribute("data-price") || "").replace(/[^0-9]/g, ""), 10) || 0
         : 0;
       var bookingId = "CC-2026-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-      var guestName = ($("#pkgGuestName") || {}).value.trim();
-      var guestEmail = ($("#pkgGuestEmail") || {}).value.trim();
+      var guestName = (($("#pkgGuestName") || {}).value || "").trim();
+      var guestEmail = (($("#pkgGuestEmail") || {}).value || "").trim();
 
       var bookings = getBookings();
       bookings.push({
@@ -1036,9 +1245,8 @@ function initPackagesPage() {
       if (alertBox) {
         alertBox.innerHTML =
           '<i class="fa-solid fa-circle-check me-2"></i>' +
-          "Booking request created! ID: <strong>" + bookingId + "</strong>. " +
+          "Booking request created! ID: <strong>" + escapeHtml(bookingId) + "</strong>. " +
           '<a href="' + checkoutUrl + '" class="alert-link fw-semibold">Complete Full Booking &rarr;</a>';
-        alertBox.querySelectorAll("strong")[0].textContent = bookingId;
         alertBox.classList.remove("d-none");
       }
       form.reset();
@@ -1046,5 +1254,3 @@ function initPackagesPage() {
     });
   }
 }
-
-document.addEventListener("DOMContentLoaded", initPackagesPage);
