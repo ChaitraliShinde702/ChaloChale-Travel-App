@@ -70,10 +70,35 @@
   <!-- Packages -->
   <section class="py-5">
     <div class="container">
-      <div class="row g-4 align-items-stretch">
+
+      <!-- Search & Filter -->
+      <div class="row g-3 mb-4 align-items-center">
+        <div class="col-12 col-md-7">
+          <div class="input-group input-group-lg">
+            <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-secondary"></i></span>
+            <input type="search" id="packageSearch" class="form-control" placeholder="Search packages by name..." aria-label="Search packages">
+          </div>
+        </div>
+        <div class="col-12 col-md-5">
+          <div class="dropdown">
+            <button class="btn btn-outline-primary btn-lg w-100 dropdown-toggle" type="button" id="packageFilterBtn" data-bs-toggle="dropdown" aria-expanded="false">
+              <span id="packageFilterLabel">All Categories</span>
+            </button>
+            <ul class="dropdown-menu w-100" aria-labelledby="packageFilterBtn">
+              <li><button type="button" class="dropdown-item pkg-filter active" data-cat="all">All Categories</button></li>
+              <li><button type="button" class="dropdown-item pkg-filter" data-cat="budget">Budget</button></li>
+              <li><button type="button" class="dropdown-item pkg-filter" data-cat="premium">Premium</button></li>
+              <li><button type="button" class="dropdown-item pkg-filter" data-cat="adventure">Adventure</button></li>
+              <li><button type="button" class="dropdown-item pkg-filter" data-cat="family">Family</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 align-items-stretch" id="packageGrid">
 
         <!-- Kerala -->
-        <div class="col-12 col-md-6 col-lg-4">
+        <div class="col-12 col-md-6 col-lg-4" data-category="family" data-name="kerala backwaters escape kerala backwaters houseboat alleppey">
           <div class="card destination-card h-100 position-relative">
             <div class="card-actions">
               <button type="button" class="btn btn-light wishlist-btn" data-key="kerala" title="Save to wishlist" aria-pressed="false"><i class="fa-regular fa-heart"></i></button>
@@ -82,6 +107,7 @@
             <img src="./images/kerala.jpg" class="card-img-top" alt="Kerala backwaters houseboat package">
             <span class="badge bg-success rounded-pill position-absolute top-0 end-0 m-3">4N / 5D</span>
             <div class="card-body d-flex flex-column">
+              <span class="badge bg-warning text-dark rounded-pill mb-2"><i class="fa-solid fa-fire me-1"></i>Popular</span>
               <h5 class="card-title fw-bold">Kerala Backwaters Escape</h5>
               <p class="card-text text-secondary flex-grow-1">
                 Kochi &rarr; Munnar &rarr; Alleppey houseboat &rarr; Kumarakom.
@@ -98,14 +124,14 @@
                   <div class="fw-bold fs-5 text-primary">&#8377;12,999</div>
                   <small class="text-secondary">per person</small>
                 </div>
-                <a href="booking.html?dest=kerala&pkg=Deluxe" class="btn btn-primary">Book Now</a>
+                <button type="button" class="btn btn-primary book-now-btn" data-dest="kerala" data-tier="Deluxe" data-name="Kerala Backwaters Escape" data-price="₹12,999" data-duration="4N / 5D" data-desc="Houseboat stay in Alleppey, Munnar hills and Kumarakom backwaters with meals, sightseeing and airport transfers.">Book Now</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Ladakh -->
-        <div class="col-12 col-md-6 col-lg-4">
+        <div class="col-12 col-md-6 col-lg-4" data-category="adventure" data-name="ladakh adventure ladakh pangong nubra leh">
           <div class="card destination-card h-100 position-relative">
             <div class="card-actions">
               <button type="button" class="btn btn-light wishlist-btn" data-key="ladakh" title="Save to wishlist" aria-pressed="false"><i class="fa-regular fa-heart"></i></button>
@@ -114,6 +140,7 @@
             <img src="./images/ladakh.jpg" class="card-img-top" alt="Ladakh Pangong Lake package">
             <span class="badge bg-info text-dark rounded-pill position-absolute top-0 end-0 m-3">7N / 8D</span>
             <div class="card-body d-flex flex-column">
+              <span class="badge bg-warning text-dark rounded-pill mb-2"><i class="fa-solid fa-fire me-1"></i>Popular</span>
               <h5 class="card-title fw-bold">Ladakh Adventure</h5>
               <p class="card-text text-secondary flex-grow-1">
                 Leh &rarr; Nubra Valley &rarr; Pangong Lake &rarr; Khardung La.
@@ -130,14 +157,14 @@
                   <div class="fw-bold fs-5 text-primary">&#8377;24,999</div>
                   <small class="text-secondary">per person</small>
                 </div>
-                <a href="booking.html?dest=ladakh&pkg=Luxury" class="btn btn-primary">Book Now</a>
+                <button type="button" class="btn btn-primary book-now-btn" data-dest="ladakh" data-tier="Luxury" data-name="Ladakh Adventure" data-price="₹24,999" data-duration="7N / 8D" data-desc="Leh, Nubra Valley, Pangong Lake and Khardung La with permits, oxygen support and experienced local guides.">Book Now</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Goa -->
-        <div class="col-12 col-md-6 col-lg-4">
+        <div class="col-12 col-md-6 col-lg-4" data-category="budget" data-name="goa beach blast goa beaches water sports">
           <div class="card destination-card h-100 position-relative">
             <div class="card-actions">
               <button type="button" class="btn btn-light wishlist-btn" data-key="goa" title="Save to wishlist" aria-pressed="false"><i class="fa-regular fa-heart"></i></button>
@@ -162,14 +189,14 @@
                   <div class="fw-bold fs-5 text-primary">&#8377;9,999</div>
                   <small class="text-secondary">per person</small>
                 </div>
-                <a href="booking.html?dest=goa&pkg=Standard" class="btn btn-primary">Book Now</a>
+                <button type="button" class="btn btn-primary book-now-btn" data-dest="goa" data-tier="Standard" data-name="Goa Beach Blast" data-price="₹9,999" data-duration="3N / 4D" data-desc="North and South Goa beaches, water sports, casino night and a sunset cruise. Perfect for friends and couples.">Book Now</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Rajasthan -->
-        <div class="col-12 col-md-6 col-lg-4">
+        <div class="col-12 col-md-6 col-lg-4" data-category="premium" data-name="royal rajasthan jaipur pushkar udaipur palaces">
           <div class="card destination-card h-100 position-relative">
             <div class="card-actions">
               <button type="button" class="btn btn-light wishlist-btn" data-key="rajasthan" title="Save to wishlist" aria-pressed="false"><i class="fa-regular fa-heart"></i></button>
@@ -194,20 +221,20 @@
                   <div class="fw-bold fs-5 text-primary">&#8377;17,999</div>
                   <small class="text-secondary">per person</small>
                 </div>
-                <a href="booking.html?dest=rajasthan&pkg=Deluxe" class="btn btn-primary">Book Now</a>
+                <button type="button" class="btn btn-primary book-now-btn" data-dest="rajasthan" data-tier="Deluxe" data-name="Royal Rajasthan" data-price="₹17,999" data-duration="5N / 6D" data-desc="Jaipur, Pushkar and Udaipur with heritage havelis, monument tickets, camel safari and a royal dinner experience.">Book Now</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Varanasi -->
-        <div class="col-12 col-md-6 col-lg-4">
+        <div class="col-12 col-md-6 col-lg-4" data-category="budget" data-name="varanasi spiritual weekend varanasi ghats ganges">
           <div class="card destination-card h-100 position-relative">
             <div class="card-actions">
               <button type="button" class="btn btn-light wishlist-btn" data-key="varanasi" title="Save to wishlist" aria-pressed="false"><i class="fa-regular fa-heart"></i></button>
               <button type="button" class="btn btn-light quick-view-btn" data-trip="varanasi" title="View details"><i class="fa-solid fa-circle-info"></i></button>
             </div>
-            <img src="./images/varanasi.jpg" class="card-img-top" alt="Varanasi ghats package">
+            <img src="./images/varanasiAIGenertaed.jpg" class="card-img-top" alt="Varanasi ghats package">
             <span class="badge bg-danger rounded-pill position-absolute top-0 end-0 m-3">2N / 3D</span>
             <div class="card-body d-flex flex-column">
               <h5 class="card-title fw-bold">Varanasi Spiritual Weekend</h5>
@@ -225,14 +252,14 @@
                   <div class="fw-bold fs-5 text-primary">&#8377;6,999</div>
                   <small class="text-secondary">per person</small>
                 </div>
-                <a href="booking.html?dest=varanasi&pkg=Budget" class="btn btn-primary">Book Now</a>
+                <button type="button" class="btn btn-primary book-now-btn" data-dest="varanasi" data-tier="Budget" data-name="Varanasi Spiritual Weekend" data-price="₹6,999" data-duration="2N / 3D" data-desc="Sunrise Ganga aarti, boat ride on the ghats, Sarnath and a Banarasi cuisine tour.">Book Now</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- North India -->
-        <div class="col-12 col-md-6 col-lg-4">
+        <div class="col-12 col-md-6 col-lg-4" data-category="adventure" data-name="himalayan escape himalayas shimla manali leh mountains">
           <div class="card destination-card h-100 position-relative">
             <div class="card-actions">
               <button type="button" class="btn btn-light wishlist-btn" data-key="himalayas" title="Save to wishlist" aria-pressed="false"><i class="fa-regular fa-heart"></i></button>
@@ -257,7 +284,7 @@
                   <div class="fw-bold fs-5 text-primary">&#8377;19,999</div>
                   <small class="text-secondary">per person</small>
                 </div>
-                <a href="booking.html?dest=himalayas&pkg=Deluxe" class="btn btn-primary">Book Now</a>
+                <button type="button" class="btn btn-primary book-now-btn" data-dest="himalayas" data-tier="Deluxe" data-name="Himalayan Escape" data-price="₹19,999" data-duration="6N / 7D" data-desc="Delhi, Shimla, Manali and Leh with mountain views, adventure activities and all cab transfers.">Book Now</button>
               </div>
             </div>
           </div>
@@ -363,6 +390,46 @@
       </div>
     </div>
   </section>
+
+  <!-- Package Booking Modal -->
+  <div class="modal fade" id="packageModal" tabindex="-1" aria-labelledby="pkgModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="pkgModalTitle">Package</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-primary rounded-pill fs-6" id="pkgModalDuration">Duration</span>
+            <span class="fw-bold fs-4 text-primary" id="pkgModalPrice">Price</span>
+          </div>
+          <p class="text-secondary" id="pkgModalDesc"></p>
+
+          <div id="pkgBookingAlert" class="alert alert-success d-none" role="alert"></div>
+
+          <form id="packageBookingForm" novalidate>
+            <div class="mb-3">
+              <label for="pkgGuestName" class="form-label">Name</label>
+              <input type="text" class="form-control" id="pkgGuestName" placeholder="Your full name" required>
+              <div class="invalid-feedback">Please enter your name.</div>
+            </div>
+            <div class="mb-3">
+              <label for="pkgGuestEmail" class="form-label">Email</label>
+              <input type="email" class="form-control" id="pkgGuestEmail" placeholder="you@example.com" required>
+              <div class="invalid-feedback">Please enter a valid email.</div>
+            </div>
+            <div class="mb-3">
+              <label for="pkgGuestCount" class="form-label">Number of Travelers</label>
+              <input type="number" class="form-control" id="pkgGuestCount" min="1" max="50" value="1" required>
+              <div class="invalid-feedback">Please enter at least 1 traveler.</div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 fw-semibold">Confirm Booking</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Footer -->
   <footer class="bg-black text-white-50">

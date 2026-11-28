@@ -84,7 +84,7 @@ var TRIPS = {
     ]
   },
   varanasi: {
-    name: "Varanasi Spiritual Weekend", image: "./images/varanasi.jpg", category: "Heritage",
+    name: "Varanasi Spiritual Weekend", image: "./images/varanasiAIGenertaed.jpg", category: "Heritage",
     price: 6999, duration: "2N / 3D", rating: 4.7, bestTime: "October to March",
     inclusions: ["Ghat-side hotel", "Dawn boat ride", "Local guide 2 days", "Breakfast"],
     exclusions: ["Flights / trains", "Personal expenses", "Boat ride extras"],
@@ -439,9 +439,19 @@ function renderTripsDrawer() {
         '<div class="offcanvas-trip-item">' +
           '<div class="d-flex justify-content-between align-items-start">' +
             '<div><span class="badge bg-warning text-dark">' + escapeHtml(b.id) + '</span>' +
+            '<span class="badge ' + (b.status === "requested" ? "bg-info text-dark" : "bg-success") + ' ms-1">' + (b.status === "requested" ? "Requested" : "Confirmed") + '</span>' +
             '<div class="fw-semibold small mt-1">' + escapeHtml(b.destName) + "</div>" +
             '<div class="text-secondary" style="font-size:.75rem">' + escapeHtml(b.dates) + " &middot; " + b.travelers + " traveller(s)</div></div>" +
             '<div class="text-end"><div class="fw-bold small">&#8377;' + b.total.toLocaleString("en-IN") + '</div>' +
+            (b.status === "requested"
+              ? '<a class="btn btn-sm btn-primary mt-1" href="booking.html?req=' + encodeURIComponent(b.id) +
+                (b.name ? "&name=" + encodeURIComponent(b.name) : "") +
+                (b.email ? "&email=" + encodeURIComponent(b.email) : "") +
+                "&travelers=" + (b.travelers || 1) +
+                (b.destKey ? "&dest=" + encodeURIComponent(b.destKey) : "") +
+                (b.tier ? "&pkg=" + encodeURIComponent(b.tier) : "") +
+                '"><i class="fa-solid fa-arrow-right me-1"></i>Complete</a> '
+              : "") +
             '<button class="btn btn-sm btn-outline-danger mt-1" data-remove-booking="' + escapeHtml(b.id) + '"><i class="fa-solid fa-xmark"></i> Cancel</button></div>' +
           "</div>" +
         "</div>";
@@ -738,10 +748,18 @@ function initBookingPage() {
   [checkIn, checkOut].forEach(function (el) { el.addEventListener("change", updateSummary); });
   $$("input[name='payment']").forEach(function (r) { r.addEventListener("change", updateSummary); });
 
-  // URL params: booking.html?dest=kerala&pkg=Deluxe
+  // URL params: booking.html?dest=kerala&pkg=Deluxe&req=CC-...&name=..&email=..&travelers=..
   var params = new URLSearchParams(window.location.search);
-  var destParam = params.get("dest");
-  var pkgParam = params.get("pkg");
+  var reqParam = params.get("req");
+  var reqBooking = null;
+  if (reqParam) {
+    var allBookings = getBookings();
+    for (var rbi = 0; rbi < allBookings.length; rbi++) {
+      if (allBookings[rbi].id === reqParam) { reqBooking = allBookings[rbi]; break; }
+    }
+  }
+  var destParam = params.get("dest") || (reqBooking && reqBooking.destKey) || null;
+  var pkgParam = params.get("pkg") || (reqBooking && reqBooking.tier) || null;
   if (destParam) {
     for (var i = 0; i < destinationSelect.options.length; i++) {
       if (destinationSelect.options[i].value === destParam) {
@@ -765,6 +783,14 @@ function initBookingPage() {
     if (user.email && $("#email")) $("#email").value = user.email;
   }
 
+  // Prefill from package-booking modal handoff: ?req=CC-...&name=..&email=..&travelers=..
+  var nameParam = params.get("name") || (reqBooking && reqBooking.name) || null;
+  var emailParam = params.get("email") || (reqBooking && reqBooking.email) || null;
+  var travelersParam = params.get("travelers") || (reqBooking && reqBooking.travelers) || null;
+  if (nameParam && $("#fullName")) $("#fullName").value = nameParam;
+  if (emailParam && $("#email")) $("#email").value = emailParam;
+  if (travelersParam && travelersInput) travelersInput.value = travelersParam;
+
   updateSummary();
 
   form.addEventListener("submit", function (e) {
@@ -784,7 +810,7 @@ function initBookingPage() {
     var payFull = $("#payFull").checked;
     var discount = payFull ? subtotal * 0.05 : 0;
     var total = subtotal - discount;
-    var bookingId = "CC-2026-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+    var bookingId = reqParam || ("CC-2026-" + Math.random().toString(36).slice(2, 6).toUpperCase());
     var destName = destinationSelect.options[destinationSelect.selectedIndex].text;
     var dates = checkIn.value + " \u2192 " + checkOut.value;
 
@@ -805,11 +831,22 @@ function initBookingPage() {
       name: $("#fullName").value.trim(),
       email: $("#email").value.trim(),
       phone: $("#phone").value.trim(),
+      status: "confirmed",
       createdAt: new Date().toISOString()
     };
 
     var bookings = getBookings();
-    bookings.push(booking);
+    var merged = false;
+    if (reqParam) {
+      for (var bi = 0; bi < bookings.length; bi++) {
+        if (bookings[bi].id === reqParam) {
+          bookings[bi] = booking;
+          merged = true;
+          break;
+        }
+      }
+    }
+    if (!merged) bookings.push(booking);
     store.set(LS_BOOKINGS, bookings);
     updateTripsBadge();
 
@@ -896,3 +933,118 @@ document.addEventListener("DOMContentLoaded", function () {
   initBookingPage();
   initContactPage();
 });
+
+// ---------- Packages page: search, category filter, booking modal ----------
+function initPackagesPage() {
+  var grid = document.getElementById("packageGrid");
+  var modalEl = document.getElementById("packageModal");
+  if (!grid && !modalEl) return;
+
+  var searchInput = $("#packageSearch");
+  var filterButtons = $$(".pkg-filter");
+  var filterLabel = $("#packageFilterLabel");
+  var columns = grid ? $$("#packageGrid > [data-category]") : [];
+  var currentCat = "all";
+
+  function applyPackageFilters() {
+    var q = searchInput ? searchInput.value.toLowerCase().trim() : "";
+    columns.forEach(function (col) {
+      var name = (col.getAttribute("data-name") || "").toLowerCase();
+      var cat = col.getAttribute("data-category") || "";
+      var ok = (currentCat === "all" || cat === currentCat) && (!q || name.indexOf(q) !== -1);
+      col.classList.toggle("d-none", !ok);
+    });
+  }
+
+  if (searchInput) searchInput.addEventListener("input", applyPackageFilters);
+
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      currentCat = btn.getAttribute("data-cat");
+      if (filterLabel) filterLabel.textContent = btn.textContent.trim();
+      filterButtons.forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      applyPackageFilters();
+    });
+  });
+
+  if (!modalEl) return;
+  var modal = (typeof bootstrap !== "undefined") ? bootstrap.Modal.getOrCreateInstance(modalEl) : null;
+  var alertBox = $("#pkgBookingAlert");
+  var form = $("#packageBookingForm");
+
+  var currentPkgBtn = null;
+  $$(".book-now-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      currentPkgBtn = btn;
+      $("#pkgModalTitle").textContent = btn.getAttribute("data-name") || "Package";
+      $("#pkgModalPrice").textContent = btn.getAttribute("data-price") || "";
+      $("#pkgModalDuration").textContent = btn.getAttribute("data-duration") || "";
+      $("#pkgModalDesc").textContent = btn.getAttribute("data-desc") || "";
+      if (alertBox) alertBox.classList.add("d-none");
+      if (modal) modal.show();
+    });
+  });
+
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.classList.add("was-validated");
+        return;
+      }
+      var pkgName = ($("#pkgModalTitle") || {}).textContent || "the package";
+      var numTravelers = parseInt(($("#pkgGuestCount") || {}).value, 10) || 1;
+      var priceNum = currentPkgBtn
+        ? parseInt((currentPkgBtn.getAttribute("data-price") || "").replace(/[^0-9]/g, ""), 10) || 0
+        : 0;
+      var bookingId = "CC-2026-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      var guestName = ($("#pkgGuestName") || {}).value.trim();
+      var guestEmail = ($("#pkgGuestEmail") || {}).value.trim();
+
+      var bookings = getBookings();
+      bookings.push({
+        id: bookingId,
+        destKey: currentPkgBtn ? currentPkgBtn.getAttribute("data-dest") : "",
+        tier: currentPkgBtn ? currentPkgBtn.getAttribute("data-tier") : "",
+        destName: pkgName,
+        pkg: currentPkgBtn ? currentPkgBtn.getAttribute("data-duration") : "",
+        dates: "To be confirmed",
+        travelers: numTravelers,
+        total: priceNum * numTravelers,
+        name: guestName,
+        email: guestEmail,
+        status: "requested",
+        createdAt: new Date().toISOString()
+      });
+      store.set(LS_BOOKINGS, bookings);
+      updateTripsBadge();
+      renderTripsDrawer();
+
+      var checkoutUrl = "booking.html";
+      if (currentPkgBtn) {
+        var qs = [];
+        if (currentPkgBtn.getAttribute("data-dest")) qs.push("dest=" + encodeURIComponent(currentPkgBtn.getAttribute("data-dest")));
+        if (currentPkgBtn.getAttribute("data-tier")) qs.push("pkg=" + encodeURIComponent(currentPkgBtn.getAttribute("data-tier")));
+        qs.push("req=" + encodeURIComponent(bookingId));
+        if (guestName) qs.push("name=" + encodeURIComponent(guestName));
+        if (guestEmail) qs.push("email=" + encodeURIComponent(guestEmail));
+        qs.push("travelers=" + numTravelers);
+        checkoutUrl += "?" + qs.join("&");
+      }
+
+      if (alertBox) {
+        alertBox.innerHTML =
+          '<i class="fa-solid fa-circle-check me-2"></i>' +
+          "Booking request created! ID: <strong>" + bookingId + "</strong>. " +
+          '<a href="' + checkoutUrl + '" class="alert-link fw-semibold">Complete Full Booking &rarr;</a>';
+        alertBox.querySelectorAll("strong")[0].textContent = bookingId;
+        alertBox.classList.remove("d-none");
+      }
+      form.reset();
+      form.classList.remove("was-validated");
+    });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", initPackagesPage);
