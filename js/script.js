@@ -237,7 +237,7 @@ var SHARED_HTML =
   '</div>' +
   '</div>' +
   '</div>' +
-  '<div class="toast-container position-fixed bottom-0 start-0 p-3" style="z-index:1055">' +
+  '<div class="toast-container position-fixed bottom-0 start-0 p-3 z-3">' +
   '<div id="ccToast" class="toast align-items-center text-bg-dark border-0" role="status" aria-live="polite" aria-atomic="true">' +
   '<div class="d-flex">' +
   '<div class="toast-body" id="ccToastBody"></div>' +
@@ -293,7 +293,10 @@ function updateAuthUI() {
   var user = getUser();
   var isLoggedIn = !!(user && user.name);
 
-  // Toggle Sign Up / Login nav links across all pages
+  // Toggle Sign Up / Login nav buttons & links across all pages
+  $$("#navLoginLink, #navSignupLink").forEach(function (el) {
+    el.classList.toggle("d-none", isLoggedIn);
+  });
   $$("#navbarNav a[href='signup.html'], #navbarNav a[href='login.html']").forEach(function (link) {
     var navItem = link.closest(".nav-item");
     if (navItem) navItem.classList.toggle("d-none", isLoggedIn);
@@ -307,7 +310,7 @@ function updateAuthUI() {
 
   // Render or remove user dropdown in navbar action container
   var tripsBtn = $("#myTripsBtn");
-  var actionWrap = tripsBtn ? tripsBtn.closest("li") : $("#navbarNav .navbar-nav");
+  var actionWrap = $("#navActions") || (tripsBtn ? tripsBtn.closest("li") : $("#navbarNav .navbar-nav"));
   var existingDd = $("#navUserDropdown");
 
   if (isLoggedIn && actionWrap) {
@@ -316,14 +319,14 @@ function updateAuthUI() {
       dd.id = "navUserDropdown";
       dd.className = "dropdown";
       dd.innerHTML =
-        '<button class="btn btn-warning dropdown-toggle fw-semibold" type="button" data-bs-toggle="dropdown" aria-expanded="false">' +
-        '<i class="fa-solid fa-user me-1"></i>Hi, ' + escapeHtml(user.name.split(" ")[0]) +
+        '<button class="btn btn-warning btn-sm rounded-pill px-3 dropdown-toggle fw-semibold w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">' +
+        '<i class="fa-solid fa-user me-1" aria-hidden="true"></i>Hi, ' + escapeHtml(user.name.split(" ")[0]) +
         '</button>' +
         '<ul class="dropdown-menu dropdown-menu-end">' +
         '<li><h6 class="dropdown-header">' + escapeHtml(user.email || "") + '</h6></li>' +
-        '<li><a class="dropdown-item" href="booking.html"><i class="fa-solid fa-plane-departure me-2"></i>Book a Trip</a></li>' +
+        '<li><a class="dropdown-item" href="booking.html"><i class="fa-solid fa-plane-departure me-2" aria-hidden="true"></i>Book a Trip</a></li>' +
         '<li><hr class="dropdown-divider"></li>' +
-        '<li><a class="dropdown-item text-danger" href="#" id="logoutLink"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>' +
+        '<li><a class="dropdown-item text-danger" href="#" id="logoutLink"><i class="fa-solid fa-right-from-bracket me-2" aria-hidden="true"></i>Logout</a></li>' +
         '</ul>';
       actionWrap.appendChild(dd);
       var logout = $("#logoutLink", dd);
@@ -367,7 +370,7 @@ function updateTripsBadge() {
   if (!badge) return;
   var count = getWishlist().length + getBookings().length;
   badge.textContent = count;
-  badge.style.display = count > 0 ? "inline-block" : "none";
+  badge.classList.toggle("d-none", count <= 0);
 }
 
 function escapeHtml(str) {
@@ -621,9 +624,9 @@ function renderTripsDrawer() {
       if (!t) return;
       html +=
         '<div class="offcanvas-trip-item d-flex align-items-center gap-2">' +
-        '<img src="' + t.image + '" class="rounded" style="width:52px;height:52px;object-fit:cover" alt="' + escapeHtml(t.name) + '">' +
+        '<img src="' + t.image + '" class="rounded trip-thumb object-fit-cover" alt="' + escapeHtml(t.name) + '">' +
         '<div class="flex-grow-1"><div class="fw-semibold small"><a href="booking.html?dest=' + encodeURIComponent(key) + '" class="text-decoration-none text-dark">' + escapeHtml(t.name) + '</a></div>' +
-        '<div class="text-secondary" style="font-size:.75rem">' + escapeHtml(t.duration) + ' &middot; &#8377;' + t.price.toLocaleString("en-IN") + "</div></div>" +
+        '<div class="text-secondary small">' + escapeHtml(t.duration) + ' &middot; &#8377;' + t.price.toLocaleString("en-IN") + "</div></div>" +
         '<button class="btn btn-sm btn-outline-danger" data-remove-wish="' + escapeHtml(key) + '" title="Remove"><i class="fa-solid fa-trash"></i></button>' +
         "</div>";
     });
@@ -641,7 +644,7 @@ function renderTripsDrawer() {
         '<div><span class="badge bg-warning text-dark">' + escapeHtml(b.id || "") + '</span>' +
         '<span class="badge ' + (b.status === "requested" ? "bg-info text-dark" : "bg-success") + ' ms-1">' + (b.status === "requested" ? "Requested" : "Confirmed") + '</span>' +
         '<div class="fw-semibold small mt-1">' + escapeHtml(b.destName || "Trip") + "</div>" +
-        '<div class="text-secondary" style="font-size:.75rem">' + escapeHtml(b.dates || "To be confirmed") + " &middot; " + (b.travelers || 1) + " traveller(s)</div></div>" +
+        '<div class="text-secondary small">' + escapeHtml(b.dates || "To be confirmed") + " &middot; " + (b.travelers || 1) + " traveller(s)</div></div>" +
         '<div class="text-end"><div class="fw-bold small">&#8377;' + totalAmount.toLocaleString("en-IN") + '</div>' +
         (b.status === "requested"
           ? '<a class="btn btn-sm btn-primary mt-1" href="booking.html?req=' + encodeURIComponent(b.id) +
@@ -827,6 +830,9 @@ function initDestinationsPage() {
     sortCards();
     window.applyDestFilters();
   };
+
+  var resetBtn = $("#resetFiltersBtn");
+  if (resetBtn) resetBtn.addEventListener("click", window.resetFilters);
 }
 
 // ---------- Booking page ----------

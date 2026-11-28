@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap"
     rel="stylesheet">
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -29,50 +29,51 @@
 <body>
 
   <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg navbar-dark fixed-top cc-navbar navbar-transparent" data-bs-theme="dark">
+  <nav class="navbar navbar-expand-lg bg-dark sticky-top shadow-sm border-bottom border-secondary border-opacity-25"
+    data-bs-theme="dark">
     <div class="container">
       <a class="navbar-brand fw-bold fs-4 d-flex align-items-center gap-2" href="index.html">
-        <img src="./images/chalochale-icon.png" alt="ChaloChale logo" width="34" height="34"
-          class="logo-img"><span>Chalo<span class="text-warning">Chale</span></span>
+        <img src="./images/chalochale-icon.png" alt="ChaloChale logo" width="34" height="34" class="rounded-2">
+        <span>Chalo<span class="text-warning">Chale</span></span>
       </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#mainNavbarOffcanvas"
+        aria-controls="mainNavbarOffcanvas" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav ms-auto align-items-lg-center">
-          <li class="nav-item">
-            <a class="nav-link active" aria-current="page" href="index.html">Home</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="destination.html">Destinations</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="packages.html">Packages</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="booking.html">Booking</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="about.html">About</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="contact.html">Contact</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="signup.html">Sign Up</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="login.html">Login</a>
-          </li>
-          <li class="nav-item ms-lg-2 mt-2 mt-lg-0 d-flex align-items-center gap-2">
-            <button type="button" class="btn btn-outline-light position-relative" id="myTripsBtn" title="My Trips">
-              <i class="fa-solid fa-suitcase-rolling"></i>
-              <span class="badge rounded-pill bg-warning text-dark position-absolute badge-pill-count" id="tripsBadge"
-                style="display:none">0</span>
+      <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="mainNavbarOffcanvas"
+        aria-labelledby="mainNavbarOffcanvasLabel">
+        <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+          <span class="offcanvas-title h5 fw-bold d-flex align-items-center gap-2 mb-0" id="mainNavbarOffcanvasLabel">
+            <img src="./images/chalochale-icon.png" alt="ChaloChale logo" width="28" height="28" class="rounded-2">
+            <span>Chalo<span class="text-warning">Chale</span></span>
+          </span>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+            aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body align-items-lg-center">
+          <ul class="navbar-nav nav-underline mx-auto mb-3 mb-lg-0 gap-lg-1">
+            <li class="nav-item"><a class="nav-link active text-warning fw-semibold" aria-current="page"
+                href="index.html">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="destination.html">Destinations</a></li>
+            <li class="nav-item"><a class="nav-link" href="packages.html">Packages</a></li>
+            <li class="nav-item"><a class="nav-link" href="booking.html">Booking</a></li>
+            <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+            <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+          </ul>
+          <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2" id="navActions">
+            <button type="button"
+              class="btn btn-outline-light btn-sm rounded-pill px-3 d-inline-flex align-items-center justify-content-center gap-1"
+              id="myTripsBtn" title="My Trips">
+              <i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i>
+              <span>My Trips</span>
+              <span class="badge rounded-pill bg-warning text-dark d-none" id="tripsBadge">0</span>
             </button>
-          </li>
-        </ul>
+            <a href="login.html" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-semibold"
+              id="navLoginLink">Login</a>
+            <a href="signup.html" class="btn btn-warning btn-sm rounded-pill px-3 fw-semibold text-dark"
+              id="navSignupLink">Sign Up</a>
+          </div>
+        </div>
       </div>
     </div>
   </nav>
@@ -152,19 +153,19 @@
     <div class="container">
       <div class="row text-center g-3">
         <div class="col-6 col-md-3">
-          <h3 class="fw-bold text-primary mb-0">500+</h3>
+          <h2 class="h3 fw-bold text-primary mb-0">500+</h2>
           <p class="text-secondary mb-0">Destinations</p>
         </div>
         <div class="col-6 col-md-3">
-          <h3 class="fw-bold text-success mb-0">50K+</h3>
+          <h2 class="h3 fw-bold text-success mb-0">50K+</h2>
           <p class="text-secondary mb-0">Happy Travellers</p>
         </div>
         <div class="col-6 col-md-3">
-          <h3 class="fw-bold text-warning mb-0">4.8</h3>
+          <h2 class="h3 fw-bold text-warning mb-0">4.8</h2>
           <p class="text-secondary mb-0">Average Rating</p>
         </div>
         <div class="col-6 col-md-3">
-          <h3 class="fw-bold text-danger mb-0">24/7</h3>
+          <h2 class="h3 fw-bold text-danger mb-0">24/7</h2>
           <p class="text-secondary mb-0">Support</p>
         </div>
       </div>
@@ -180,23 +181,23 @@
       <div class="row g-4 text-center">
         <div class="col-12 col-md-4">
           <div class="feature-icon mx-auto mb-3">
-            <i class="fa-solid fa-plane text-primary"></i>
+            <i class="fa-solid fa-plane text-primary" aria-hidden="true"></i>
           </div>
-          <h5 class="fw-bold">Easy Booking</h5>
+          <h3 class="h5 fw-bold">Easy Booking</h3>
           <p class="text-secondary">Book flights, hotels and packages in under 5 minutes with our simple flow.</p>
         </div>
         <div class="col-12 col-md-4">
           <div class="feature-icon mx-auto mb-3">
-            <i class="fa-solid fa-hotel text-success"></i>
+            <i class="fa-solid fa-hotel text-success" aria-hidden="true"></i>
           </div>
-          <h5 class="fw-bold">Best Hotels</h5>
+          <h3 class="h5 fw-bold">Best Hotels</h3>
           <p class="text-secondary">Handpicked stays from budget hostels to luxury resorts at fair prices.</p>
         </div>
         <div class="col-12 col-md-4">
           <div class="feature-icon mx-auto mb-3">
-            <i class="fa-solid fa-headset text-warning"></i>
+            <i class="fa-solid fa-headset text-warning" aria-hidden="true"></i>
           </div>
-          <h5 class="fw-bold">24/7 Support</h5>
+          <h3 class="h5 fw-bold">24/7 Support</h3>
           <p class="text-secondary">Real humans, real help — our travel experts are always on call.</p>
         </div>
       </div>
@@ -226,7 +227,7 @@
             <img src="./images/kerala.jpg" class="card-img-top" alt="Houseboat on Kerala backwaters">
             <span class="badge bg-success rounded-pill position-absolute top-0 end-0 m-3">Nature</span>
             <div class="card-body d-flex flex-column">
-              <h5 class="card-title fw-bold">Kerala</h5>
+              <h3 class="card-title h5 fw-bold">Kerala</h3>
               <p class="card-text text-secondary flex-grow-1">
                 Cruise the serene backwaters, relax on palm-fringed beaches, and experience Ayurveda.
               </p>
@@ -253,7 +254,7 @@
             <img src="./images/ladakh.jpg" class="card-img-top" alt="Turquoise Pangong Lake in Ladakh">
             <span class="badge bg-info text-dark rounded-pill position-absolute top-0 end-0 m-3">Mountains</span>
             <div class="card-body d-flex flex-column">
-              <h5 class="card-title fw-bold">Ladakh</h5>
+              <h3 class="card-title h5 fw-bold">Ladakh</h3>
               <p class="card-text text-secondary flex-grow-1">
                 Moonlit deserts, turquoise lakes and the highest motorable passes on Earth.
               </p>
@@ -281,7 +282,7 @@
               alt="Ghats along the Ganges river in Varanasi">
             <span class="badge bg-warning text-dark rounded-pill position-absolute top-0 end-0 m-3">Heritage</span>
             <div class="card-body d-flex flex-column">
-              <h5 class="card-title fw-bold">Varanasi</h5>
+              <h3 class="card-title h5 fw-bold">Varanasi</h3>
               <p class="card-text text-secondary flex-grow-1">
                 The spiritual capital of India — sunrise boat rides, ghats and ancient temples.
               </p>
@@ -321,8 +322,7 @@
         </div>
         <div class="col-lg-6">
           <div class="card border-0 shadow">
-            <img src="./images/nature.webp" class="card-img" alt="Scenic nature landscape"
-              style="object-fit: cover; height: 320px;">
+            <img src="./images/nature.webp" class="card-img object-fit-cover teaser-img" alt="Scenic nature landscape">
           </div>
         </div>
       </div>
@@ -397,13 +397,13 @@
     <div class="container py-4">
       <div class="row g-4">
         <div class="col-12 col-md-4">
-          <h5 class="text-white fw-bold d-flex align-items-center gap-2"><img src="./images/chalochale-icon.png"
+          <p class="h5 text-white fw-bold d-flex align-items-center gap-2 mb-2"><img src="./images/chalochale-icon.png"
               alt="ChaloChale logo" width="26" height="26" class="logo-img"><span>Chalo<span
-                class="text-warning">Chale</span></span></h5>
+                class="text-warning">Chale</span></span></p>
           <p class="small">Your trusted travel companion for exploring Incredible India and beyond.</p>
         </div>
         <div class="col-6 col-md-2">
-          <h6 class="text-white">Quick Links</h6>
+          <h2 class="h6 text-white">Quick Links</h2>
           <ul class="list-unstyled small">
             <li><a href="index.html" class="text-white-50 text-decoration-none">Home</a></li>
             <li><a href="destination.html" class="text-white-50 text-decoration-none">Destinations</a></li>
@@ -411,7 +411,7 @@
           </ul>
         </div>
         <div class="col-6 col-md-2">
-          <h6 class="text-white">Company</h6>
+          <h2 class="h6 text-white">Company</h2>
           <ul class="list-unstyled small">
             <li><a href="about.html" class="text-white-50 text-decoration-none">About Us</a></li>
             <li><a href="booking.html" class="text-white-50 text-decoration-none">Booking</a></li>
@@ -419,9 +419,9 @@
           </ul>
         </div>
         <div class="col-12 col-md-4">
-          <h6 class="text-white">Get in Touch</h6>
-          <p class="small mb-1"><i class="fa-solid fa-envelope me-2"></i>hello@chalochale.travel</p>
-          <p class="small mb-1"><i class="fa-solid fa-phone me-2"></i>+91 98765 43210</p>
+          <h2 class="h6 text-white">Get in Touch</h2>
+          <p class="small mb-1"><i class="fa-solid fa-envelope me-2" aria-hidden="true"></i>hello@chalochale.travel</p>
+          <p class="small mb-1"><i class="fa-solid fa-phone me-2" aria-hidden="true"></i>+91 98765 43210</p>
         </div>
       </div>
       <hr class="border-secondary my-3">
