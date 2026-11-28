@@ -182,7 +182,7 @@ var TRIPS = {
 
 // ---------- Shared UI injection ----------
 var SHARED_HTML =
-  '<div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">' +
+  '<div class="modal fade" id="authModal" tabindex="-1">' +
   '<div class="modal-dialog modal-dialog-centered">' +
   '<div class="modal-content">' +
   '<div class="modal-header border-0 pb-0">' +
@@ -223,7 +223,7 @@ var SHARED_HTML =
   '</div>' +
   '<div class="offcanvas-body" id="tripsOffcanvasBody"></div>' +
   '</div>' +
-  '<div class="modal fade" id="quickViewModal" tabindex="-1" aria-hidden="true">' +
+  '<div class="modal fade" id="quickViewModal" tabindex="-1">' +
   '<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">' +
   '<div class="modal-content">' +
   '<div class="modal-header border-0">' +
