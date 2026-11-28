@@ -668,15 +668,15 @@ function renderTripsDrawer(activeTab) {
   var html =
     '<ul class="nav nav-pills nav-fill gap-2 mb-3" role="tablist">' +
     '<li class="nav-item" role="presentation">' +
-    '<button class="nav-link btn-sm ' + (!showBookings ? "active" : "") + '" data-bs-toggle="pill" data-bs-target="#tripsTabWishlist" data-trips-tab="wishlist" type="button" role="tab">' +
+    '<button class="nav-link btn-sm ' + (!showBookings ? "active" : "") + '" id="tripsTabBtnWishlist" data-bs-toggle="pill" data-bs-target="#tripsTabWishlist" data-trips-tab="wishlist" type="button" role="tab" aria-controls="tripsTabWishlist" aria-selected="' + (!showBookings ? "true" : "false") + '">' +
     '<i class="fa-regular fa-heart me-1" aria-hidden="true"></i>Saved (' + wishlist.length + ')</button></li>' +
     '<li class="nav-item" role="presentation">' +
-    '<button class="nav-link btn-sm ' + (showBookings ? "active" : "") + '" data-bs-toggle="pill" data-bs-target="#tripsTabBookings" data-trips-tab="bookings" type="button" role="tab">' +
+    '<button class="nav-link btn-sm ' + (showBookings ? "active" : "") + '" id="tripsTabBtnBookings" data-bs-toggle="pill" data-bs-target="#tripsTabBookings" data-trips-tab="bookings" type="button" role="tab" aria-controls="tripsTabBookings" aria-selected="' + (showBookings ? "true" : "false") + '">' +
     '<i class="fa-solid fa-ticket me-1" aria-hidden="true"></i>Bookings (' + bookings.length + ')</button></li>' +
     '</ul>' +
     '<div class="tab-content">' +
-    '<div class="tab-pane fade ' + (!showBookings ? "show active" : "") + '" id="tripsTabWishlist" role="tabpanel">' + wishHtml + '</div>' +
-    '<div class="tab-pane fade ' + (showBookings ? "show active" : "") + '" id="tripsTabBookings" role="tabpanel">' + bookHtml + '</div>' +
+    '<div class="tab-pane fade ' + (!showBookings ? "show active" : "") + '" id="tripsTabWishlist" role="tabpanel" aria-labelledby="tripsTabBtnWishlist">' + wishHtml + '</div>' +
+    '<div class="tab-pane fade ' + (showBookings ? "show active" : "") + '" id="tripsTabBookings" role="tabpanel" aria-labelledby="tripsTabBtnBookings">' + bookHtml + '</div>' +
     '</div>';
 
   body.innerHTML = html;
