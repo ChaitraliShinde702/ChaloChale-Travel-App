@@ -608,21 +608,25 @@ function initWishlistButtons() {
 }
 
 // ---------- My Trips offcanvas ----------
-function renderTripsDrawer() {
+function renderTripsDrawer(activeTab) {
   var body = $("#tripsOffcanvasBody");
   if (!body) return;
-  var html = "";
+  if (!activeTab) {
+    var activeBtn = body.querySelector(".nav-pills .nav-link.active");
+    activeTab = activeBtn ? activeBtn.getAttribute("data-trips-tab") : "wishlist";
+  }
   var wishlist = getWishlist();
   var bookings = getBookings();
+  var showBookings = activeTab === "bookings";
 
-  html += '<h6 class="fw-bold text-uppercase text-secondary small">Wishlist (' + wishlist.length + ")</h6>";
+  var wishHtml = "";
   if (!wishlist.length) {
-    html += '<p class="text-secondary small">No saved trips yet. Tap the heart on any destination.</p>';
+    wishHtml = '<p class="text-secondary small mb-0">No saved trips yet. Tap the heart on any destination.</p>';
   } else {
     wishlist.forEach(function (key) {
       var t = TRIPS[key];
       if (!t) return;
-      html +=
+      wishHtml +=
         '<div class="offcanvas-trip-item d-flex align-items-center gap-2">' +
         '<img src="' + t.image + '" class="rounded trip-thumb object-fit-cover" alt="' + escapeHtml(t.name) + '">' +
         '<div class="flex-grow-1"><div class="fw-semibold small"><a href="booking.html?dest=' + encodeURIComponent(key) + '" class="text-decoration-none text-dark">' + escapeHtml(t.name) + '</a></div>' +
@@ -632,13 +636,13 @@ function renderTripsDrawer() {
     });
   }
 
-  html += '<h6 class="fw-bold text-uppercase text-secondary small mt-4">Bookings (' + bookings.length + ")</h6>";
+  var bookHtml = "";
   if (!bookings.length) {
-    html += '<p class="text-secondary small">No bookings yet. <a href="booking.html">Book a trip</a>.</p>';
+    bookHtml = '<p class="text-secondary small mb-0">No bookings yet. <a href="booking.html">Book a trip</a>.</p>';
   } else {
     bookings.forEach(function (b) {
       var totalAmount = Number(b.total) || 0;
-      html +=
+      bookHtml +=
         '<div class="offcanvas-trip-item">' +
         '<div class="d-flex justify-content-between align-items-start">' +
         '<div><span class="badge bg-warning text-dark">' + escapeHtml(b.id || "") + '</span>' +
@@ -660,6 +664,20 @@ function renderTripsDrawer() {
         "</div>";
     });
   }
+
+  var html =
+    '<ul class="nav nav-pills nav-fill gap-2 mb-3" role="tablist">' +
+    '<li class="nav-item" role="presentation">' +
+    '<button class="nav-link btn-sm ' + (!showBookings ? "active" : "") + '" data-bs-toggle="pill" data-bs-target="#tripsTabWishlist" data-trips-tab="wishlist" type="button" role="tab">' +
+    '<i class="fa-regular fa-heart me-1" aria-hidden="true"></i>Saved (' + wishlist.length + ')</button></li>' +
+    '<li class="nav-item" role="presentation">' +
+    '<button class="nav-link btn-sm ' + (showBookings ? "active" : "") + '" data-bs-toggle="pill" data-bs-target="#tripsTabBookings" data-trips-tab="bookings" type="button" role="tab">' +
+    '<i class="fa-solid fa-ticket me-1" aria-hidden="true"></i>Bookings (' + bookings.length + ')</button></li>' +
+    '</ul>' +
+    '<div class="tab-content">' +
+    '<div class="tab-pane fade ' + (!showBookings ? "show active" : "") + '" id="tripsTabWishlist" role="tabpanel">' + wishHtml + '</div>' +
+    '<div class="tab-pane fade ' + (showBookings ? "show active" : "") + '" id="tripsTabBookings" role="tabpanel">' + bookHtml + '</div>' +
+    '</div>';
 
   body.innerHTML = html;
 
@@ -784,6 +802,10 @@ function initDestinationsPage() {
       if (show) visible++;
     });
     if (noResults) noResults.classList.toggle("d-none", visible > 0);
+    var countEl = $("#destResultCount");
+    if (countEl) {
+      countEl.textContent = "Showing " + visible + " of " + cards.length + " destinations";
+    }
   };
 
   searchInput.addEventListener("input", window.applyDestFilters);
@@ -814,8 +836,8 @@ function initDestinationsPage() {
   var q = params.get("q");
   if (q) {
     searchInput.value = q;
-    window.applyDestFilters();
   }
+  window.applyDestFilters();
 
   window.resetFilters = function () {
     searchInput.value = "";
@@ -1153,16 +1175,24 @@ function initPackagesPage() {
   var filterButtons = $$(".pkg-filter");
   var filterLabel = $("#packageFilterLabel");
   var columns = grid ? $$("#packageGrid > [data-category]") : [];
+  var noPkgResults = $("#noPackageResults");
+  var pkgCountEl = $("#pkgResultCount");
   var currentCat = "all";
 
   function applyPackageFilters() {
     var q = searchInput ? searchInput.value.toLowerCase().trim() : "";
+    var visible = 0;
     columns.forEach(function (col) {
       var name = (col.getAttribute("data-name") || "").toLowerCase();
       var cat = col.getAttribute("data-category") || "";
       var ok = (currentCat === "all" || cat === currentCat) && (!q || name.indexOf(q) !== -1);
       col.classList.toggle("d-none", !ok);
+      if (ok) visible++;
     });
+    if (noPkgResults) noPkgResults.classList.toggle("d-none", visible > 0);
+    if (pkgCountEl) {
+      pkgCountEl.textContent = "Showing " + visible + " of " + columns.length + " packages";
+    }
   }
 
   if (searchInput) searchInput.addEventListener("input", applyPackageFilters);
@@ -1171,11 +1201,36 @@ function initPackagesPage() {
     btn.addEventListener("click", function () {
       currentCat = btn.getAttribute("data-cat");
       if (filterLabel) filterLabel.textContent = btn.textContent.trim();
-      filterButtons.forEach(function (b) { b.classList.remove("active"); });
+      filterButtons.forEach(function (b) {
+        b.classList.remove("active", "btn-dark");
+        if (b.classList.contains("btn")) b.classList.add("btn-outline-dark");
+      });
       btn.classList.add("active");
+      if (btn.classList.contains("btn")) {
+        btn.classList.add("btn-dark");
+        btn.classList.remove("btn-outline-dark");
+      }
       applyPackageFilters();
     });
   });
+
+  var resetPkgBtn = $("#resetPkgFiltersBtn");
+  if (resetPkgBtn) {
+    resetPkgBtn.addEventListener("click", function () {
+      if (searchInput) searchInput.value = "";
+      currentCat = "all";
+      filterButtons.forEach(function (b, i) {
+        b.classList.toggle("active", i === 0);
+        if (b.classList.contains("btn")) {
+          b.classList.toggle("btn-dark", i === 0);
+          b.classList.toggle("btn-outline-dark", i !== 0);
+        }
+      });
+      applyPackageFilters();
+    });
+  }
+
+  applyPackageFilters();
 
   if (!modalEl) return;
   var modal = (typeof bootstrap !== "undefined") ? bootstrap.Modal.getOrCreateInstance(modalEl) : null;

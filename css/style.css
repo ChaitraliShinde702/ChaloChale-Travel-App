@@ -4,10 +4,59 @@
 :root {
   --cc-navy: #0f172a;
   --cc-saffron: #f59e0b;
+  --cc-saffron-dark: #d97706;
   --cc-teal: #0d9488;
+  --cc-teal-dark: #0f766e;
   --cc-slate: #f8fafc;
   --cc-slate-200: #e2e8f0;
   --cc-text: #334155;
+
+  /* Wire ChaloChale brand palette into Bootstrap 5.3 tokens */
+  --bs-primary: #0d9488;
+  --bs-primary-rgb: 13, 148, 136;
+  --bs-dark: #0f172a;
+  --bs-dark-rgb: 15, 23, 42;
+  --bs-warning: #f59e0b;
+  --bs-warning-rgb: 245, 158, 11;
+  --bs-light: #f8fafc;
+  --bs-light-rgb: 248, 250, 252;
+  --bs-link-color: #0d9488;
+  --bs-link-hover-color: #0f766e;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--cc-teal);
+  --bs-btn-border-color: var(--cc-teal);
+  --bs-btn-hover-bg: var(--cc-teal-dark);
+  --bs-btn-hover-border-color: var(--cc-teal-dark);
+  --bs-btn-active-bg: var(--cc-teal-dark);
+  --bs-btn-active-border-color: var(--cc-teal-dark);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--cc-teal);
+  --bs-btn-border-color: var(--cc-teal);
+  --bs-btn-hover-bg: var(--cc-teal);
+  --bs-btn-hover-border-color: var(--cc-teal);
+  --bs-btn-active-bg: var(--cc-teal-dark);
+  --bs-btn-active-border-color: var(--cc-teal-dark);
+}
+
+.btn-warning {
+  --bs-btn-bg: var(--cc-saffron);
+  --bs-btn-border-color: var(--cc-saffron);
+  --bs-btn-color: var(--cc-navy);
+  --bs-btn-hover-bg: var(--cc-saffron-dark);
+  --bs-btn-hover-border-color: var(--cc-saffron-dark);
+  --bs-btn-hover-color: var(--cc-navy);
+  --bs-btn-active-bg: var(--cc-saffron-dark);
+  --bs-btn-active-border-color: var(--cc-saffron-dark);
+}
+
+.navbar.bg-dark {
+  background-color: rgba(15, 23, 42, 0.92) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 body {
@@ -278,6 +327,13 @@ h6,
     height: 260px;
   }
 
+  .hero-wrap .carousel-item::after {
+    background: linear-gradient(to bottom,
+        rgba(15, 23, 42, 0.25) 0%,
+        rgba(15, 23, 42, 0.65) 65%,
+        var(--cc-navy) 100%);
+  }
+
   .hero-overlay {
     position: static;
     padding-top: 1.5rem;
@@ -386,16 +442,71 @@ h6,
   height: 52px;
 }
 
-
-.booking-summary-card {
-  top: 84px;
+/* ===== UI/UX Polish Additions ===== */
+.destination-card .card-body {
+  position: relative;
+  z-index: 1;
+  background-color: #fff;
 }
 
-.teaser-img {
-  height: 320px;
+.card-badge {
+  background: rgba(15, 23, 42, 0.76);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.trip-thumb {
-  width: 52px;
-  height: 52px;
+.hero-chip {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.hero-chip:hover {
+  background: var(--cc-saffron);
+  border-color: var(--cc-saffron);
+  color: var(--cc-navy);
+}
+
+#filterPills .btn,
+#packageFilterPills .btn {
+  border-radius: 999px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  font-weight: 500;
+}
+
+.payment-option {
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.payment-option .form-check-label {
+  cursor: pointer;
+  display: block;
+}
+
+.payment-option:has(.form-check-input:checked) {
+  border-color: var(--cc-teal) !important;
+  background-color: rgba(13, 148, 136, 0.06);
+  box-shadow: 0 0 0 1px var(--cc-teal);
+}
+
+footer a {
+  transition: color 0.2s ease;
+}
+
+footer a:hover {
+  color: var(--cc-saffron) !important;
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--cc-teal);
+  outline-offset: 2px;
 }

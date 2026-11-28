@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Destinations | ChaloChale Travel</title>
+  <link rel="icon" type="image/png" href="./images/chalochale-icon.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -123,6 +124,7 @@
   <section class="py-5">
     <div class="container">
       <h2 class="visually-hidden">All Destinations</h2>
+      <p class="text-secondary small mb-3" id="destResultCount" aria-live="polite"></p>
       <div class="row g-4" id="destinationGrid">
 
         <div class="col-12 col-sm-6 col-lg-4" data-category="nature" data-name="kerala backwaters houseboat ayurveda">
@@ -135,7 +137,7 @@
                 aria-label="View Kerala details"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
             </div>
             <img src="./images/kerala.jpg" class="card-img-top" alt="Houseboat on Kerala backwaters">
-            <span class="badge bg-success rounded-pill position-absolute top-0 end-0 m-3">Nature</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">Nature</span>
             <div class="card-body d-flex flex-column">
               <h3 class="card-title h5 fw-bold">Kerala</h3>
               <p class="card-text text-secondary flex-grow-1">
@@ -162,7 +164,7 @@
                 aria-label="View Ladakh details"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
             </div>
             <img src="./images/ladakh.jpg" class="card-img-top" alt="Turquoise Pangong Lake in Ladakh">
-            <span class="badge bg-info text-dark rounded-pill position-absolute top-0 end-0 m-3">Mountains</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">Mountains</span>
             <div class="card-body d-flex flex-column">
               <h3 class="card-title h5 fw-bold">Ladakh</h3>
               <p class="card-text text-secondary flex-grow-1">
@@ -189,7 +191,7 @@
             </div>
             <img src="./images/varanasiAIGenertaed.jpg" class="card-img-top"
               alt="Ghats along the Ganges river in Varanasi">
-            <span class="badge bg-warning text-dark rounded-pill position-absolute top-0 end-0 m-3">Heritage</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">Heritage</span>
             <div class="card-body d-flex flex-column">
               <h3 class="card-title h5 fw-bold">Varanasi</h3>
               <p class="card-text text-secondary flex-grow-1">
@@ -215,7 +217,7 @@
                 aria-label="View Agra details"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
             </div>
             <img src="./images/agra.jpg" class="card-img-top" alt="Taj Mahal in Agra at sunset">
-            <span class="badge bg-warning text-dark rounded-pill position-absolute top-0 end-0 m-3">Heritage</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">Heritage</span>
             <div class="card-body d-flex flex-column">
               <h3 class="card-title h5 fw-bold">Agra</h3>
               <p class="card-text text-secondary flex-grow-1">
@@ -241,7 +243,7 @@
                 aria-label="View Goa details"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
             </div>
             <img src="./images/goa.jpg" class="card-img-top" alt="Goa beach with palm trees">
-            <span class="badge bg-info text-dark rounded-pill position-absolute top-0 end-0 m-3">Beach</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">Beach</span>
             <div class="card-body d-flex flex-column">
               <h3 class="card-title h5 fw-bold">Goa</h3>
               <p class="card-text text-secondary flex-grow-1">
@@ -269,7 +271,7 @@
                 aria-label="View Jaipur details"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
             </div>
             <img src="./images/jaipur.jpg" class="card-img-top" alt="Hawa Mahal and forts in Jaipur">
-            <span class="badge bg-warning text-dark rounded-pill position-absolute top-0 end-0 m-3">Heritage</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">Heritage</span>
             <div class="card-body d-flex flex-column">
               <h3 class="card-title h5 fw-bold">Jaipur</h3>
               <p class="card-text text-secondary flex-grow-1">
@@ -296,7 +298,7 @@
                   aria-hidden="true"></i></button>
             </div>
             <img src="./images/beaches.jpg" class="card-img-top" alt="Scenic beach coastline">
-            <span class="badge bg-info text-dark rounded-pill position-absolute top-0 end-0 m-3">Beach</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">Beach</span>
             <div class="card-body d-flex flex-column">
               <h3 class="card-title h5 fw-bold">Beach Getaways</h3>
               <p class="card-text text-secondary flex-grow-1">
@@ -324,7 +326,7 @@
                   aria-hidden="true"></i></button>
             </div>
             <img src="./images/mountains.jpg" class="card-img-top" alt="Mountain valley with pine forests">
-            <span class="badge bg-success rounded-pill position-absolute top-0 end-0 m-3">Mountains</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">Mountains</span>
             <div class="card-body d-flex flex-column">
               <h3 class="card-title h5 fw-bold">Hill Stations</h3>
               <p class="card-text text-secondary flex-grow-1">
@@ -351,7 +353,7 @@
                   aria-hidden="true"></i></button>
             </div>
             <img src="./images/nature.webp" class="card-img-top" alt="Lush green forest landscape">
-            <span class="badge bg-success rounded-pill position-absolute top-0 end-0 m-3">Nature</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">Nature</span>
             <div class="card-body d-flex flex-column">
               <h3 class="card-title h5 fw-bold">Nature &amp; Wildlife</h3>
               <p class="card-text text-secondary flex-grow-1">

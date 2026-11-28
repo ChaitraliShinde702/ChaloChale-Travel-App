@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packages | ChaloChale Travel</title>
+  <link rel="icon" type="image/png" href="./images/chalochale-icon.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,31 +90,25 @@
     <div class="container">
 
       <!-- Search & Filter -->
-      <div class="row g-3 mb-4 align-items-center">
-        <div class="col-12 col-md-7">
-          <div class="input-group input-group-lg">
+      <div class="row g-3 mb-3 align-items-center">
+        <div class="col-12 col-lg-5">
+          <div class="input-group shadow-sm">
             <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-secondary"></i></span>
             <input type="search" id="packageSearch" class="form-control" placeholder="Search packages by name..."
               aria-label="Search packages">
           </div>
         </div>
-        <div class="col-12 col-md-5">
-          <div class="dropdown">
-            <button class="btn btn-outline-primary btn-lg w-100 dropdown-toggle" type="button" id="packageFilterBtn"
-              data-bs-toggle="dropdown" aria-expanded="false">
-              <span id="packageFilterLabel">All Categories</span>
-            </button>
-            <ul class="dropdown-menu w-100" aria-labelledby="packageFilterBtn">
-              <li><button type="button" class="dropdown-item pkg-filter active" data-cat="all">All Categories</button>
-              </li>
-              <li><button type="button" class="dropdown-item pkg-filter" data-cat="budget">Budget</button></li>
-              <li><button type="button" class="dropdown-item pkg-filter" data-cat="premium">Premium</button></li>
-              <li><button type="button" class="dropdown-item pkg-filter" data-cat="adventure">Adventure</button></li>
-              <li><button type="button" class="dropdown-item pkg-filter" data-cat="family">Family</button></li>
-            </ul>
+        <div class="col-12 col-lg-7">
+          <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-end" id="packageFilterPills">
+            <button type="button" class="btn btn-dark pkg-filter active" data-cat="all">All</button>
+            <button type="button" class="btn btn-outline-dark pkg-filter" data-cat="budget">Budget</button>
+            <button type="button" class="btn btn-outline-dark pkg-filter" data-cat="premium">Premium</button>
+            <button type="button" class="btn btn-outline-dark pkg-filter" data-cat="adventure">Adventure</button>
+            <button type="button" class="btn btn-outline-dark pkg-filter" data-cat="family">Family</button>
           </div>
         </div>
       </div>
+      <p class="text-secondary small mb-3" id="pkgResultCount" aria-live="polite"></p>
 
       <div class="row g-4 align-items-stretch" id="packageGrid">
 
@@ -130,9 +125,9 @@
                   aria-hidden="true"></i></button>
             </div>
             <img src="./images/kerala.jpg" class="card-img-top" alt="Kerala backwaters houseboat package">
-            <span class="badge bg-success rounded-pill position-absolute top-0 end-0 m-3">4N / 5D</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">4N / 5D</span>
             <div class="card-body d-flex flex-column">
-              <span class="badge bg-warning text-dark rounded-pill mb-2"><i
+              <span class="badge bg-warning text-dark rounded-pill mb-2 align-self-start"><i
                   class="fa-solid fa-fire me-1"></i>Popular</span>
               <h2 class="card-title h5 fw-bold">Kerala Backwaters Escape</h2>
               <p class="card-text text-secondary flex-grow-1">
@@ -152,8 +147,7 @@
                 </div>
                 <button type="button" class="btn btn-primary book-now-btn" data-dest="kerala" data-tier="Deluxe"
                   data-name="Kerala Backwaters Escape" data-price="₹12,999" data-duration="4N / 5D"
-                  data-desc="Houseboat stay in Alleppey, Munnar hills and Kumarakom backwaters with meals, sightseeing and airport transfers.">Book
-                  Now</button>
+                  data-desc="Houseboat stay in Alleppey, Munnar hills and Kumarakom backwaters with meals, sightseeing and airport transfers.">Quick Enquire</button>
               </div>
             </div>
           </div>
@@ -172,9 +166,9 @@
                   aria-hidden="true"></i></button>
             </div>
             <img src="./images/ladakh.jpg" class="card-img-top" alt="Ladakh Pangong Lake package">
-            <span class="badge bg-info text-dark rounded-pill position-absolute top-0 end-0 m-3">7N / 8D</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">7N / 8D</span>
             <div class="card-body d-flex flex-column">
-              <span class="badge bg-warning text-dark rounded-pill mb-2"><i
+              <span class="badge bg-warning text-dark rounded-pill mb-2 align-self-start"><i
                   class="fa-solid fa-fire me-1"></i>Popular</span>
               <h2 class="card-title h5 fw-bold">Ladakh Adventure</h2>
               <p class="card-text text-secondary flex-grow-1">
@@ -194,8 +188,7 @@
                 </div>
                 <button type="button" class="btn btn-primary book-now-btn" data-dest="ladakh" data-tier="Luxury"
                   data-name="Ladakh Adventure" data-price="₹24,999" data-duration="7N / 8D"
-                  data-desc="Leh, Nubra Valley, Pangong Lake and Khardung La with permits, oxygen support and experienced local guides.">Book
-                  Now</button>
+                  data-desc="Leh, Nubra Valley, Pangong Lake and Khardung La with permits, oxygen support and experienced local guides.">Quick Enquire</button>
               </div>
             </div>
           </div>
@@ -214,7 +207,7 @@
                   aria-hidden="true"></i></button>
             </div>
             <img src="./images/goa.jpg" class="card-img-top" alt="Goa beach package">
-            <span class="badge bg-warning text-dark rounded-pill position-absolute top-0 end-0 m-3">3N / 4D</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">3N / 4D</span>
             <div class="card-body d-flex flex-column">
               <h2 class="card-title h5 fw-bold">Goa Beach Blast</h2>
               <p class="card-text text-secondary flex-grow-1">
@@ -234,8 +227,7 @@
                 </div>
                 <button type="button" class="btn btn-primary book-now-btn" data-dest="goa" data-tier="Standard"
                   data-name="Goa Beach Blast" data-price="₹9,999" data-duration="3N / 4D"
-                  data-desc="North and South Goa beaches, water sports, casino night and a sunset cruise. Perfect for friends and couples.">Book
-                  Now</button>
+                  data-desc="North and South Goa beaches, water sports, casino night and a sunset cruise. Perfect for friends and couples.">Quick Enquire</button>
               </div>
             </div>
           </div>
@@ -254,7 +246,7 @@
                   aria-hidden="true"></i></button>
             </div>
             <img src="./images/jaipur.jpg" class="card-img-top" alt="Jaipur palace package">
-            <span class="badge bg-warning text-dark rounded-pill position-absolute top-0 end-0 m-3">5N / 6D</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">5N / 6D</span>
             <div class="card-body d-flex flex-column">
               <h2 class="card-title h5 fw-bold">Royal Rajasthan</h2>
               <p class="card-text text-secondary flex-grow-1">
@@ -274,8 +266,7 @@
                 </div>
                 <button type="button" class="btn btn-primary book-now-btn" data-dest="rajasthan" data-tier="Deluxe"
                   data-name="Royal Rajasthan" data-price="₹17,999" data-duration="5N / 6D"
-                  data-desc="Jaipur, Pushkar and Udaipur with heritage havelis, monument tickets, camel safari and a royal dinner experience.">Book
-                  Now</button>
+                  data-desc="Jaipur, Pushkar and Udaipur with heritage havelis, monument tickets, camel safari and a royal dinner experience.">Quick Enquire</button>
               </div>
             </div>
           </div>
@@ -294,7 +285,7 @@
                   aria-hidden="true"></i></button>
             </div>
             <img src="./images/varanasiAIGenertaed.jpg" class="card-img-top" alt="Varanasi ghats package">
-            <span class="badge bg-danger rounded-pill position-absolute top-0 end-0 m-3">2N / 3D</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">2N / 3D</span>
             <div class="card-body d-flex flex-column">
               <h2 class="card-title h5 fw-bold">Varanasi Spiritual Weekend</h2>
               <p class="card-text text-secondary flex-grow-1">
@@ -313,8 +304,7 @@
                 </div>
                 <button type="button" class="btn btn-primary book-now-btn" data-dest="varanasi" data-tier="Budget"
                   data-name="Varanasi Spiritual Weekend" data-price="₹6,999" data-duration="2N / 3D"
-                  data-desc="Sunrise Ganga aarti, boat ride on the ghats, Sarnath and a Banarasi cuisine tour.">Book
-                  Now</button>
+                  data-desc="Sunrise Ganga aarti, boat ride on the ghats, Sarnath and a Banarasi cuisine tour.">Quick Enquire</button>
               </div>
             </div>
           </div>
@@ -333,7 +323,7 @@
                   aria-hidden="true"></i></button>
             </div>
             <img src="./images/mountains.jpg" class="card-img-top" alt="Himalayan mountains package">
-            <span class="badge bg-success rounded-pill position-absolute top-0 end-0 m-3">6N / 7D</span>
+            <span class="badge card-badge rounded-pill position-absolute top-0 end-0 m-3">6N / 7D</span>
             <div class="card-body d-flex flex-column">
               <h2 class="card-title h5 fw-bold">Himalayan Escape</h2>
               <p class="card-text text-secondary flex-grow-1">
@@ -353,13 +343,20 @@
                 </div>
                 <button type="button" class="btn btn-primary book-now-btn" data-dest="himalayas" data-tier="Deluxe"
                   data-name="Himalayan Escape" data-price="₹19,999" data-duration="6N / 7D"
-                  data-desc="Delhi, Shimla, Manali and Leh with mountain views, adventure activities and all cab transfers.">Book
-                  Now</button>
+                  data-desc="Delhi, Shimla, Manali and Leh with mountain views, adventure activities and all cab transfers.">Quick Enquire</button>
               </div>
             </div>
           </div>
         </div>
 
+      </div>
+
+      <!-- Empty state -->
+      <div id="noPackageResults" class="text-center py-5 d-none">
+        <i class="fa-solid fa-suitcase-rolling fa-3x text-secondary mb-3" aria-hidden="true"></i>
+        <h3 class="h4">No packages found</h3>
+        <p class="text-secondary">Try a different search term or category.</p>
+        <button type="button" class="btn btn-primary" id="resetPkgFiltersBtn">Clear Filters</button>
       </div>
     </div>
   </section>
